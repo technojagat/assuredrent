@@ -40,3 +40,7 @@ Thumbs.db
 
 # Local notes
 /CI_CD_GUIDE.md
+
+# Claude Code (local only)
+/.claude/
+/CLAUDE.md
