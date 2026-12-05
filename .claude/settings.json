@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php -r ' *)",
+      "Bash(php -l database/migrations/2026_07_18_000002_add_available_timezone_to_properties_table.php)",
+      "Bash(php -l resources/views/admin/properties/show.blade.php)",
+      "Bash(php -l app/Services/TimezoneService.php)",
+      "Bash(php -l app/Models/TenantApplication.php)",
+      "Bash(php -l database/migrations/2026_07_18_000003_add_submission_timezone_to_tenant_applications_table.php)"
+    ]
+  }
+}
