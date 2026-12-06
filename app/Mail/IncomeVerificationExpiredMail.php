@@ -30,7 +30,6 @@ class IncomeVerificationExpiredMail extends Mailable implements ShouldQueue
         return new Content(
             view: 'emails.bank_verification.expired',
             with: [
-                'selfRequested' => $this->verification->isSelfRequested(), // add/update by tanmay das 04-12-26
                 'tenantName' => $this->verification->tenant->name ?? 'Tenant',
                 'propertyLine' => trim(implode(' / ', array_filter([
                     $this->verification->property?->property_title,

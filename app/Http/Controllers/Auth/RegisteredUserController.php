@@ -159,6 +159,7 @@ class RegisteredUserController extends Controller
             'first_name'          => ['required','string','max:100'],
             'middle_name'         => ['nullable','string','max:100'],
             'last_name'           => ['required','string','max:100'],
+            'date_of_birth'       => \App\Models\User::dateOfBirthRules(true), // add/update by tanmay das 30-11-26
 
             // Address fields
             'user_address'        => ['nullable', 'string', 'max:500'],
@@ -183,7 +184,7 @@ class RegisteredUserController extends Controller
                     $fail('The CAPTCHA text does not match. Please try again with the new image.');
                 }
             }],
-        ]);
+        ], \App\Models\User::dateOfBirthMessages()); // add/update by tanmay das 30-11-26
 
         if ($validator->fails()) {
             return redirect()->route('register.details.form')->withErrors($validator)->withInput();
@@ -214,6 +215,7 @@ class RegisteredUserController extends Controller
             'first_name'   => $request->first_name,
             'middle_name'  => $request->middle_name,
             'last_name'    => $request->last_name,
+            'date_of_birth' => $request->date_of_birth, // add/update by tanmay das 30-11-26
             'name'         => trim($request->first_name . ' ' . $request->last_name),
 
             'email'        => session('pending_email'),

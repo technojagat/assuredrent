@@ -64,7 +64,7 @@ class AdminKycReviewController extends Controller
         // add/update by tanmay das 10-10-26: rows Didit has already decided on but that predate the
         // name check (or whose webhook-time check failed) get checked the first time they're opened.
         // add/update by tanmay das 30-11-26: also re-check older rows that don't have id_date_of_birth extracted yet.
-        if ((!$kyc->name_checked_at || (!$kyc->id_date_of_birth && $kyc->user?->role !== 'landlord')) && $kyc->status !== TenantKycVerification::STATUS_PENDING) {
+        if ((!$kyc->name_checked_at || !$kyc->id_date_of_birth) && $kyc->status !== TenantKycVerification::STATUS_PENDING) {
             try {
                 $nameMatcher->check($kyc, true);
             } catch (\Throwable $e) {
@@ -125,7 +125,7 @@ class AdminKycReviewController extends Controller
             ]);
 
             return redirect()->route('admin.kyc_reviews.index', ['status' => 'approved'])
-                ->with('success', 'KYC approved successfully. ' . ($kyc->user->role === 'landlord' ? 'Landlord' : 'Tenant') . ' has been notified via email.');
+                ->with('success', 'KYC approved successfully. Tenant has been notified via email.');
                 
         } catch (\Exception $e) {
             Log::error('Failed to approve KYC', [
@@ -166,7 +166,7 @@ class AdminKycReviewController extends Controller
             ]);
 
             return redirect()->route('admin.kyc_reviews.index', ['status' => 'rejected'])
-                ->with('success', 'KYC rejected successfully. ' . ($kyc->user->role === 'landlord' ? 'Landlord' : 'Tenant') . ' has been notified via email.');
+                ->with('success', 'KYC rejected successfully. Tenant has been notified via email.');
                 
         } catch (\Exception $e) {
             Log::error('Failed to reject KYC', [

@@ -25,7 +25,6 @@
           'tenant_kyc_verification' => 'Tenant — KYC Verification Acknowledgement',
           'landlord_contact_request' => 'Landlord — Contact Info Request Consent', // add/update by tanmay das 29-09-26
           'tenant_inspection_report' => 'Tenant — Inspection Report Consent', // add/update by tanmay das 06-10-26
-          'tenant_income_verification' => 'Tenant — Income Verification Consent', // add/update by tanmay das 04-12-26
         ];
       @endphp
       <div class="form-group">

@@ -140,6 +140,8 @@
                         'role' => $user->role,
                         'status' => $user->status,
                         'mobile' => $user->mobile,
+                        // add/update by tanmay das 30-11-26: date of birth entered at registration (with age)
+                        'date_of_birth' => $user->date_of_birth ? $user->date_of_birth->format('d M Y').' ('.$user->date_of_birth->age.' yrs)' : null,
                         'house_no' => $user->house_no,
                         'street_name' => $user->street_name,
                         'is_verified' => $user->is_verified,
@@ -407,6 +409,7 @@
         <tr><th>Role</th><td>${user.role ?? '-'}</td></tr>
         <tr><th>Status</th><td>${user.status ?? '-'}</td></tr>
         <tr><th>Mobile</th><td>${user.mobile ?? '-'}</td></tr>
+        <tr><th>Date of Birth</th><td>${user.date_of_birth ?? '-'}</td></tr>
         <tr><th>House No</th><td>${user.house_no ?? '-'}</td></tr>
         <tr><th>Street</th><td>${user.street_name ?? '-'}</td></tr>
         <tr><th>Country</th><td>${user.country ?? '-'}</td></tr>

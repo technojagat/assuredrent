@@ -1,0 +1,91 @@
+/* Date picker popup (public/admin/js/modern-datepicker.js). Loaded by layouts.admin and register/details. */
+.mdp {
+    position: fixed;
+    z-index: 1100;               /* above Bootstrap modals (1050) and the notification panel (1090) */
+    display: none;
+    width: 316px;               /* long month names fit */
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #dfe3ea;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(28, 46, 74, .18);
+    font-size: 14px;
+    color: #1C2E4A;
+}
+.mdp.is-open { display: block; }
+.mdp-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.mdp-head select {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 34px;
+    padding: 0 6px;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    background: #fff;
+    color: #1C2E4A;
+    font-weight: 600;
+    font-size: 14px;
+}
+.mdp-head .mdp-year { flex: 0 0 84px; }
+.mdp-nav {
+    flex: 0 0 32px;
+    height: 34px;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    background: #fff;
+    color: #1C2E4A;
+    font-size: 20px;
+    line-height: 1;
+}
+.mdp-nav:hover:not(:disabled) { border-color: #00695a; color: #00695a; }
+.mdp-nav:disabled { opacity: .35; cursor: not-allowed; }
+.mdp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.mdp-dow { text-align: center; font-size: 12px; font-weight: 700; color: #475569; padding: 4px 0; }
+.mdp-day {
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #1C2E4A;
+    font-size: 14px;
+}
+.mdp-day:hover:not(:disabled) { background: #e8f5f2; }
+.mdp-day.is-today { box-shadow: inset 0 0 0 1px #00695a; font-weight: 700; }
+.mdp-day.is-selected { background: #00695a; color: #fff; font-weight: 700; }
+.mdp-day:disabled { color: #b8c0cc; cursor: not-allowed; text-decoration: line-through; }
+.mdp-head select:focus-visible, .mdp-nav:focus-visible, .mdp-day:focus-visible, .mdp-link:focus-visible {
+    outline: 2px solid #00CEA8;
+    outline-offset: 1px;
+}
+.mdp-foot { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid #eef1f5; }
+.mdp-link { border: 0; background: none; padding: 4px 6px; color: #00695a; font-weight: 600; font-size: 13px; border-radius: 6px; }
+.mdp-link:hover { background: #e8f5f2; }
+.mdp-close { color: #475569; }
+@media (max-width: 360px) { .mdp { width: calc(100vw - 16px); } }
+.mdp-link:disabled { color: #b8c0cc; cursor: not-allowed; background: none; }
+
+/* add/update by tanmay das 02-12-26: searchable year box (data-year-search) */
+.mdp button, .mdp select, .mdp input { font-family: inherit; cursor: pointer; }
+.mdp, .mdp * { box-sizing: border-box; }
+.mdp-yearbox { position: relative; flex: 0 0 82px; }
+.mdp-yearbox[hidden], .mdp-year[hidden] { display: none; }
+.mdp-yearinput {
+    width: 100%; height: 34px; padding: 0 24px 0 8px; margin: 0;
+    border: 1px solid #ced4da; border-radius: 8px; background: #fff;
+    color: #1C2E4A; font-weight: 600; font-size: 14px;
+}
+.mdp .mdp-yearinput { cursor: text; }
+.mdp-yearinput:focus { outline: 2px solid #00CEA8; outline-offset: 1px; }
+.mdp-yearbox::after { content: ''; position: absolute; right: 9px; top: 14px; border: 5px solid transparent; border-top-color: #475569; border-bottom: 0; pointer-events: none; }
+.mdp-yearlist {
+    position: absolute; z-index: 2; top: 38px; right: 0; width: 112px; max-height: 210px; overflow-y: auto;
+    margin: 0; padding: 4px; list-style: none; background: #fff; border: 1px solid #dfe3ea; border-radius: 10px;
+    box-shadow: 0 10px 24px rgba(28, 46, 74, .2);
+}
+.mdp-yearlist[hidden] { display: none; }
+.mdp-yearlist li { padding: 7px 10px; border-radius: 6px; cursor: pointer; }
+.mdp-yearlist li.is-active { background: #e8f5f2; }
+.mdp-yearlist li[aria-selected="true"] { background: #00695a; color: #fff; font-weight: 700; }
+.mdp-yearlist li[aria-selected="true"].is-active { box-shadow: inset 0 0 0 2px #00CEA8; }
+.mdp-yearlist li[aria-disabled="true"] { color: #b8c0cc; cursor: not-allowed; background: none; }
+.mdp-yearlist li.mdp-noyear { color: #475569; cursor: default; font-size: 13px; }

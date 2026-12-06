@@ -188,11 +188,6 @@ Route::get('/test-address-api-endpoints', function () {
 Route::get('/', [HomeController::class, 'index'])->name('home');
 // add/update by tanmay das 01-11-26: public property details (basic info only) for properties shown on the homepage
 Route::get('/properties/{id}', [\App\Http\Controllers\Frontend\PropertyController::class, 'show'])->whereNumber('id')->name('frontend.properties.show');
-
-// add/update by tanmay das 04-12-26: tenant's income-verification link (signed, works without login): marks the request
-// "in progress" and forwards to Inverite
-Route::get('/income-verification/{verification}/start', \App\Http\Controllers\Frontend\IncomeVerificationLinkController::class)
-    ->whereNumber('verification')->middleware(['signed', 'throttle:30,1'])->name('income-verification.start');
 Route::get('/captcha.svg', [CaptchaController::class, 'svg'])->name('captcha.svg');
 
 // add/update by tanmay das 01-08-26: public homepage contact form
@@ -563,10 +558,6 @@ Route::middleware(['auth', 'role:tenant', 'prevent.back.history'])->group(functi
 
     // Optional alias to the same page (no duplicate name)
     Route::get('/tenant/application', [TenantApplicationController::class, 'show']);
-
-    // add/update by tanmay das 04-12-26: the tenant starts their own income verification (Income Verification tab)
-    Route::post('/tenant/income-verification', [\App\Http\Controllers\Tenant\TenantIncomeVerificationController::class, 'store'])
-        ->middleware('throttle:6,1')->name('tenant.income-verification.store');
 
     // Reference delete (allowed pre-approval so tenant can fix data)
     Route::delete('/tenant/references/{reference}', [TenantReferenceController::class, 'destroy'])->name('tenant.references.destroy');

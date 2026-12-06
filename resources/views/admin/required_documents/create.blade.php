@@ -47,10 +47,6 @@
           <option value="tenant_inspection_report" {{ old('context', request('context')) === 'tenant_inspection_report' ? 'selected' : '' }}>
             Tenant &mdash; Inspection Report Consent
           </option>
-          {{-- add/update by tanmay das 04-12-26 --}}
-          <option value="tenant_income_verification" {{ old('context', request('context')) === 'tenant_income_verification' ? 'selected' : '' }}>
-            Tenant &mdash; Income Verification Consent
-          </option>
         </select>
         @error('context')<div class="text-danger small">{{ $message }}</div>@enderror
       </div>

@@ -40,6 +40,19 @@
                             <span class="text-muted">Not available</span>
                         @endif
                     </td></tr>
+                    {{-- add/update by tanmay das 30-11-26: what the user entered at registration, to compare with the ID --}}
+                    <tr><th>Date of Birth (entered at registration)</th><td>
+                        @if($user->date_of_birth)
+                            {{ $user->date_of_birth->format('d M Y') }}
+                            @if($kyc->id_date_of_birth && $kyc->id_date_of_birth->toDateString() !== $user->date_of_birth->toDateString())
+                                <span class="badge badge-danger ml-1">Differs from the ID</span>
+                            @elseif($kyc->id_date_of_birth)
+                                <span class="badge badge-success ml-1">Matches the ID</span>
+                            @endif
+                        @else
+                            <span class="text-muted">Not provided</span>
+                        @endif
+                    </td></tr>
                     <tr><th>Status</th><td>
                         {{-- add/update by tanmay das 14-10-26: pending_review is shown as "Pending" --}}
                         <strong style="text-transform: capitalize;">

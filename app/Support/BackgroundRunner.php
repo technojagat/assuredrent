@@ -73,16 +73,6 @@ class BackgroundRunner
             if ($force || (now()->hour >= 9 && self::due('iv-reminders:' . now()->toDateString(), 2 * 86400))) {
                 $done['income-verification:send-reminders'] = self::command('income-verification:send-reminders');
             }
-            // add/update by tanmay das 04-12-26: encrypt Inverite credentials saved as plain text before 04-12-26
-            // (live has no SSH to run the migration's PHP part; this is a no-op once they are all encrypted)
-            if ($force || self::due('iv-credentials', 3600)) {
-                try {
-                    $done['iv-credentials'] = 'encrypted ' . \App\Support\IncomeVerificationCredentials::encryptExisting() . ' row(s)';
-                } catch (\Throwable $e) {
-                    report($e);
-                    $done['iv-credentials'] = 'failed: ' . $e->getMessage();
-                }
-            }
             // add/update by tanmay das 30-11-26: date of birth from Didit for older KYC rows, hourly, a few at a time
             if ($force || self::due('kyc-dob', 3600)) {
                 $done['kyc:backfill-dob'] = self::command('kyc:backfill-dob', ['--limit' => 10]);

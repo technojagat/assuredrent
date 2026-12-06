@@ -1604,12 +1604,11 @@ body.modal-open .notif-chatbox { z-index: 1030; }
 
 /* add/update by tanmay das 19-10-26: admin panel tab strips -- each tab is its own rounded box; the selected
    tab has a 2px green border, the others 1px grey. Inactive tabs get 1px more padding so a tab keeps its size
-   when it is selected.
-   add/update by tanmay das 04-12-26: now on every layouts.admin page (admin, landlord and tenant); was admin only. */
-.content-wrapper .nav-tabs { border-bottom: 0; }
+   when it is selected. Admin only (body.role-admin): landlord and tenant pages keep their tabs as they were. */
+body.role-admin .content-wrapper .nav-tabs { border-bottom: 0; }
 /* flex so every tab in a strip has the same height (bordered count badges are 2px taller) */
-.content-wrapper .nav-tabs .nav-item { display: flex; margin-right: .5rem; margin-bottom: .5rem; }
-.content-wrapper .nav-tabs .nav-link {
+body.role-admin .content-wrapper .nav-tabs .nav-item { display: flex; margin-right: .5rem; margin-bottom: .5rem; }
+body.role-admin .content-wrapper .nav-tabs .nav-link {
   border: 1px solid #ced4da !important;
   border-radius: .5rem !important;
   padding: calc(.5rem + 1px) calc(1rem + 1px) !important;
@@ -1617,24 +1616,24 @@ body.modal-open .notif-chatbox { z-index: 1030; }
   display: flex;
   align-items: center;
 }
-.content-wrapper .nav-tabs .nav-link.active {
+body.role-admin .content-wrapper .nav-tabs .nav-link.active {
   border: 2px solid #1b8a4c !important;
   padding: .5rem 1rem !important;
 }
 
-/* add/update by tanmay das 19-10-26: the tab-scroller arrows match the boxed tabs -- same grey
+/* add/update by tanmay das 19-10-26: on admin pages the tab-scroller arrows match the boxed tabs -- same grey
    border, rounded corners and height as a tab (the .5rem bottom margin mirrors .nav-item's), no shadow */
-.content-wrapper .tab-scroller-arrow {
+body.role-admin .content-wrapper .tab-scroller-arrow {
   flex-basis: 40px;
   border: 1px solid #ced4da;
   border-radius: .5rem;
   margin-bottom: calc(.5rem + 1px); /* + the scroller's 1px padding under the strip */
   box-shadow: none;
 }
-.content-wrapper .tab-scroller-prev { margin-right: .5rem; }
-.content-wrapper .tab-scroller-next { margin-left: .5rem; }
-.content-wrapper .tab-scroller-arrow:hover:not(:disabled) { border-color: #1b8a4c; }
-.content-wrapper .tab-scroller-arrow:disabled { border-color: #e9ecef; }
+body.role-admin .content-wrapper .tab-scroller-prev { margin-right: .5rem; }
+body.role-admin .content-wrapper .tab-scroller-next { margin-left: .5rem; }
+body.role-admin .content-wrapper .tab-scroller-arrow:hover:not(:disabled) { border-color: #1b8a4c; }
+body.role-admin .content-wrapper .tab-scroller-arrow:disabled { border-color: #e9ecef; }
 
 
 /* add/update by tanmay das 19-10-26: AdminLTE gives .card-header, .card-body and .card-footer a clearfix
@@ -1662,70 +1661,7 @@ body.modal-open .notif-chatbox { z-index: 1030; }
 
 /* add/update by tanmay das 27-10-26: modern date picker (public/admin/js/modern-datepicker.js) */
 input[type="date"] { cursor: pointer; }
-.mdp {
-    position: fixed;
-    z-index: 1100;               /* above Bootstrap modals (1050) and the notification panel (1090) */
-    display: none;
-    width: 296px;
-    padding: 12px;
-    background: #fff;
-    border: 1px solid #dfe3ea;
-    border-radius: 12px;
-    box-shadow: 0 12px 32px rgba(28, 46, 74, .18);
-    font-size: 14px;
-    color: #1C2E4A;
-}
-.mdp.is-open { display: block; }
-.mdp-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
-.mdp-head select {
-    flex: 1 1 auto;
-    min-width: 0;
-    height: 34px;
-    padding: 0 6px;
-    border: 1px solid #ced4da;
-    border-radius: 8px;
-    background: #fff;
-    color: #1C2E4A;
-    font-weight: 600;
-    font-size: 14px;
-}
-.mdp-head .mdp-year { flex: 0 0 84px; }
-.mdp-nav {
-    flex: 0 0 32px;
-    height: 34px;
-    border: 1px solid #ced4da;
-    border-radius: 8px;
-    background: #fff;
-    color: #1C2E4A;
-    font-size: 20px;
-    line-height: 1;
-}
-.mdp-nav:hover:not(:disabled) { border-color: #00695a; color: #00695a; }
-.mdp-nav:disabled { opacity: .35; cursor: not-allowed; }
-.mdp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
-.mdp-dow { text-align: center; font-size: 12px; font-weight: 700; color: #475569; padding: 4px 0; }
-.mdp-day {
-    height: 36px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: #1C2E4A;
-    font-size: 14px;
-}
-.mdp-day:hover:not(:disabled) { background: #e8f5f2; }
-.mdp-day.is-today { box-shadow: inset 0 0 0 1px #00695a; font-weight: 700; }
-.mdp-day.is-selected { background: #00695a; color: #fff; font-weight: 700; }
-.mdp-day:disabled { color: #b8c0cc; cursor: not-allowed; text-decoration: line-through; }
-.mdp-head select:focus-visible, .mdp-nav:focus-visible, .mdp-day:focus-visible, .mdp-link:focus-visible {
-    outline: 2px solid #00CEA8;
-    outline-offset: 1px;
-}
-.mdp-foot { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid #eef1f5; }
-.mdp-link { border: 0; background: none; padding: 4px 6px; color: #00695a; font-weight: 600; font-size: 13px; border-radius: 6px; }
-.mdp-link:hover { background: #e8f5f2; }
-.mdp-close { color: #475569; }
-@media (max-width: 360px) { .mdp { width: calc(100vw - 16px); } }
-.mdp-link:disabled { color: #b8c0cc; cursor: not-allowed; background: none; }
+/* add/update by tanmay das 02-12-26: the .mdp date picker rules moved to modern-datepicker.css (also used by register/details) */
 
 /* ==========================================================================
    add/update by tanmay das 27-10-26: button colours, site-wide

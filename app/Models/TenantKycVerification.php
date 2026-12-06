@@ -82,17 +82,6 @@ class TenantKycVerification extends Model
         static::saved(function (self $verification) {
             $user = $verification->user;
 
-            // add/update by tanmay das 03-12-26: landlord KYC just approved -> fetch the date of birth from Didit now.
-            // A failure never blocks the approval; the hourly kyc:backfill-dob tries again.
-            if ($user && $user->role === 'landlord' && $verification->status === self::STATUS_APPROVED
-                && $verification->wasChanged('status') && ! $verification->id_date_of_birth) {
-                try {
-                    app(\App\Services\KycNameMatcher::class)->storeIdMeta($verification);
-                } catch (\Throwable $e) {
-                    \Illuminate\Support\Facades\Log::error('KYC DOB fetch failed', ['kyc_id' => $verification->id, 'error' => $e->getMessage()]);
-                }
-            }
-
             if ($verification->status === self::STATUS_APPROVED && $verification->id_date_of_birth) {
                 $llProfile = LandlordProfile::where('user_id', $verification->user_id)->first();
                 if ($llProfile && optional($llProfile->date_of_birth)->toDateString() !== $verification->id_date_of_birth->toDateString()) {

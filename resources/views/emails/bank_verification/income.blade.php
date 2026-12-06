@@ -18,28 +18,20 @@
             Hello <strong>{{ $tenantName }}</strong>,
         </p>
 
-        {{-- add/update by tanmay das 04-12-26: own wording when the tenant started it from their profile --}}
         <p>
-            @if(!empty($selfRequested))
-                You asked to verify your income and banking information on {{ config('app.name') }}.
-                Once it is verified, the result is saved on your tenant profile.
-            @else
-                Your landlord <strong>{{ $landlordName }}</strong>
-                has requested verification of your income and banking information for your rental application.
-            @endif
+            Your landlord <strong>{{ $landlordName }}</strong>
+            has requested verification of your income and banking information for your rental application.
         </p>
 
         <div style="background:#f9fafb;border-left:4px solid #1f4b99;padding:15px 20px;margin:25px 0;">
 
-            @if(!empty($propertyLine))
             <p style="margin:0 0 10px 0;">
                 <strong>Property:</strong><br>
                 {{ $propertyLine }}
             </p>
-            @endif
 
             <p style="margin:0;">
-                <strong>{{ !empty($selfRequested) ? 'Reference' : 'Application Reference' }}:</strong><br>
+                <strong>Application Reference:</strong><br>
                 {{ $applicationId }}
             </p>
 
@@ -85,7 +77,7 @@
 
     <!-- Footer -->
     <div style="background:#f3f4f6;padding:20px;text-align:center;font-size:12px;color:#6b7280;">
-        This email was sent regarding {{ !empty($selfRequested) ? 'your income verification' : 'your rental application' }}.<br>
+        This email was sent regarding your rental application.<br>
         © {{ now()->year }} {{ config('app.name') }}. All rights reserved.
     </div>
 

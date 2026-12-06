@@ -30,17 +30,7 @@ class InveriteFakePayload
      */
     public static function create(TenantApplication $application, User $tenant): array
     {
-        return self::createFor(self::guidFor($application), (string) $application->application_id);
-    }
-
-    /** add/update by tanmay das 04-12-26: a tenant's own request (no application) gets a unique fake GUID */
-    public static function createForReference(string $referenceId): array
-    {
-        return self::createFor('FAKE-'.strtoupper(substr(md5('inverite-fake-'.$referenceId.'-'.uniqid('', true)), 0, 24)), $referenceId);
-    }
-
-    private static function createFor(string $guid, string $referenceId): array
-    {
+        $guid = self::guidFor($application);
 
         return [
             'request_guid' => $guid,
@@ -49,7 +39,7 @@ class InveriteFakePayload
             'username'     => 'sandbox_user',
             'password'     => 'sandbox_pass',
             'status'       => 'Pending',
-            'referenceid'  => $referenceId,
+            'referenceid'  => $application->application_id,
             'fake'         => self::MARKER,
         ];
     }
@@ -60,7 +50,7 @@ class InveriteFakePayload
      */
     public static function verified(IncomeVerification $verification): array
     {
-        $tenant = $verification->tenant ?? $verification->application?->tenant; // add/update by tanmay das 04-12-26: self requests have no application
+        $tenant = $verification->application?->tenant;
 
         $name = trim(collect([
             $tenant?->first_name,

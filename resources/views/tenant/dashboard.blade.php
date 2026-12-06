@@ -313,13 +313,8 @@
           </div>
           <div class="card-body">
             <p class="text-muted small mb-3">
-              {{-- add/update by tanmay das 04-12-26: the list can now also hold the tenant's own request --}}
-              @if($incomeVerificationRequests->every(fn ($r) => $r->requested_by === 'tenant'))
-                Finish the income verification you started on your profile, using the secure link below.
-              @else
-                A landlord has asked you to verify your income through our banking partner.
-                Your application can't move forward until this is done.
-              @endif
+              A landlord has asked you to verify your income through our banking partner.
+              Your application can't move forward until this is done.
             </p>
 
             {{-- add/update by tanmay das 22-08-26: the list keeps the height of two requests
@@ -332,18 +327,14 @@
               @endphp
                 <div class="border rounded p-2 iv-request-item {{ $loop->last ? '' : 'mb-2' }}" data-iv-key="ivreq:{{ $request->id }}">
                 <div class="font-weight-bold">
-                  @if($request->requested_by === 'tenant')
-                    <span>Your income verification</span> {{-- add/update by tanmay das 04-12-26 --}}
-                  @else
                   <span class="property-name">{{ $request->property_title ?? 'Property' }}</span>
-                  @endif
                   {{-- add/update by tanmay das 28-10-26: property ID next to the name --}}
                   @if($request->property_identifier)
                     <span class="badge badge-dark ml-1"><i class="fas fa-hashtag" aria-hidden="true"></i> {{ $request->property_identifier }}</span>
                   @endif
                 </div>
                 <div class="small text-muted">
-                  Requested by {{ $request->requested_by === 'tenant' ? 'you' : ($request->landlord_name ?? 'your landlord') }}
+                  Requested by {{ $request->landlord_name ?? 'your landlord' }}
                   @if($request->application_code)
                     &middot; Application #{{ $request->application_code }}
                   @endif
@@ -368,12 +359,12 @@
                     Please ask your landlord to send a new verification link.
                   </span>
                 @elseif($request->status === 'in_progress')
-                  <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('income-verification.start', ['verification' => $request->id]) }}" target="_blank" rel="noopener noreferrer"
+                  <a href="{{ $request->iframe_url }}" target="_blank" rel="noopener noreferrer"
                      class="btn btn-sm btn-warning">
                     <i class="fas fa-hourglass-half mr-1"></i> Resume Verification
                   </a>
                 @else
-                  <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('income-verification.start', ['verification' => $request->id]) }}" target="_blank" rel="noopener noreferrer"
+                  <a href="{{ $request->iframe_url }}" target="_blank" rel="noopener noreferrer"
                      class="btn btn-sm btn-danger">
                     <i class="fas fa-money-bill-wave mr-1"></i> Verify My Income
                   </a>

@@ -45,13 +45,6 @@ return Application::configure(basePath: dirname(__DIR__))
             // add/update by tanmay das 24-10-26: queue + scheduler from site traffic (no SSH / cron on the live server)
             \App\Http\Middleware\RunBackgroundTasks::class,
         ]);
-
-        // add/update by tanmay das 04-12-26: Stripe webhooks carry no CSRF token. The except list in
-        // app/Http/Middleware/VerifyCsrfToken.php is never used in Laravel 11+ (the framework's own CSRF middleware runs),
-        // so every Stripe webhook was rejected with 419. They are verified by their Stripe-Signature instead.
-        $middleware->validateCsrfTokens(except: [
-            'stripe/webhook/*',
-        ]);
     })
     ->withSchedule(function (Schedule $schedule): void {
 

@@ -72,6 +72,21 @@ return [
         'fetch_url'      => $inveriteBase.'/fetch',
     ],
 
+    'assuredrent_ai' => [
+        'provider' => env('ASSUREDRENT_AI_PROVIDER', 'openrouter'),
+        'timeout' => (int) env('ASSUREDRENT_AI_TIMEOUT', 25),
+        'openrouter' => [
+            'key' => env('OPENROUTER_API_KEY'),
+            'url' => env('OPENROUTER_API_URL', 'https://openrouter.ai/api/v1/chat/completions'),
+            'model' => env('OPENROUTER_MODEL', 'openrouter/free'),
+        ],
+        'librechat' => [
+            'base_url' => env('LIBRECHAT_BASE_URL'),
+            'key' => env('LIBRECHAT_API_KEY'),
+            'agent_id' => env('LIBRECHAT_AGENT_ID'),
+        ],
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

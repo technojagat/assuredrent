@@ -113,7 +113,6 @@ class PropertyApplicationReviewController extends Controller
             ->orderByDesc('ta.created_at')
             ->paginate(15, [
                 'ta.id as app_id',
-                'ta.tenant_id', // add/update by tanmay das 04-12-26: tenant's own income verification
                 'ta.application_id',
                 'ta.status',
                 'ta.landlord_background_check_status',
@@ -212,10 +211,8 @@ class PropertyApplicationReviewController extends Controller
         $propertyAgreementMissing = !$propertyAgreementUrl && trim((string) $property->agreement_file_path) !== '';
         // add/update by tanmay das 06-10-26: lets the landlord open the form the tenant will receive
         $inspectionUrl = $inspectionReady ? \App\Models\Province::leaseFormUrl(\App\Support\Settings::get('MOVE_IN_INSPECTION_FILE')) : null;
-        // add/update by tanmay das 04-12-26: tenants who verified their income themselves (tenant_id => verified_at)
-        $selfIncomeVerified = \App\Models\IncomeVerification::selfVerifiedAt(collect($applicants->items())->pluck('tenant_id')->map(fn ($id) => (int) $id)->all());
 
-        return view('landlord.applications.applicants', compact('selfIncomeVerified', 
+        return view('landlord.applications.applicants', compact(
             'property', 'applicants', 'bgAckItems', 'bgAckNeededAppIds', 'ivAckItems', 'ivAckNeededAppIds', 'contactAckItems',
             'contactConsents', 'finalizedApp', 'finalizeLocked', 'finalizeLockReason', 'inspectionReady', 'inspectionUrl', 'agreementSends', 'propertyAgreementUrl', 'propertyAgreementName', 'propertyAgreementMissing'
         ));

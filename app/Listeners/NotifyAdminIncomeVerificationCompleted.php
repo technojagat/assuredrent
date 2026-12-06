@@ -12,8 +12,7 @@ class NotifyAdminIncomeVerificationCompleted
     {
         $verification = $event->verification;
 
-        // add/update by tanmay das 04-12-26: admin/settings first -- env() is empty once config is cached
-        $adminEmail = array_values(array_filter(array_map('trim', explode(',', (string) (\App\Support\Settings::get('ADMIN_EMAILS') ?: env('ADMIN_EMAILS', 'admin@assuredrent.com'))))));
+        $adminEmail = env('ADMIN_EMAILS', 'admin@assuredrent.com');
 
         if (!$adminEmail) {
             return;

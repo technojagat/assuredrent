@@ -21,10 +21,7 @@ class ExpireIncomeVerifications extends Command
                 IncomeVerification::STATUS_EMAIL_SENT,
                 IncomeVerification::STATUS_IN_PROGRESS,
             ])
-            // add/update by tanmay das 04-12-26: the row's own expires_at decides (was created_at + 7 days regardless
-            // of expires_at); a row without expires_at falls back to the old 7-day rule
-            ->where(fn ($q) => $q->where('expires_at', '<=', now())
-                ->orWhere(fn ($q) => $q->whereNull('expires_at')->where('created_at', '<=', now()->subDays(7))))
+            ->where('created_at', '<=', now()->subDays(7))
             ->where('status', '!=', IncomeVerification::STATUS_VERIFIED)
             ->where('status', '!=', IncomeVerification::STATUS_EXPIRED)
             ->get();

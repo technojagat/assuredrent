@@ -9,6 +9,11 @@
  * sign-by) use the min year .. max year (or 5 years ahead), read when the popup opens because some pages set
  * min/max in JS. data-year-range="past|future|both" overrides it per field. A value outside the list is added.
  *
+ * add/update by tanmay das 02-12-26 (date of birth on register/details):
+ *   data-years-back="90"  the list is the current year back N years; years outside min/max are greyed out.
+ *   data-year-search      the year is a type-to-search box. Until a day has been picked, month / year only move the
+ *                         calendar - a date of birth must never be saved with a day the person didn't choose.
+ *
  * Works for date inputs added later (event delegation). Inside a Bootstrap modal the popup is attached to the
  * modal so the modal's focus trap doesn't pull focus out of the dropdowns.
  */
@@ -41,7 +46,9 @@
         var cur = today().getFullYear();
         var minY = b.min ? b.min.getFullYear() : null, maxY = b.max ? b.max.getFullYear() : null;
         var mode = input.getAttribute('data-year-range'), start, end;
-        if (mode === 'future') { start = cur; end = cur + FUTURE_YEARS; }
+        var back = parseInt(input.getAttribute('data-years-back'), 10);
+        if (back > 0) { start = cur - back; end = cur; minY = maxY = null; }
+        else if (mode === 'future') { start = cur; end = cur + FUTURE_YEARS; }
         else if (mode === 'both') { start = cur - PAST_YEARS; end = cur + FUTURE_YEARS; }
         else if (mode === 'past' || (minY === null && maxY === null)) { start = cur - PAST_YEARS; end = cur; }
         else { start = minY !== null ? minY : cur - PAST_YEARS; end = maxY !== null ? maxY : Math.max(cur, start) + FUTURE_YEARS; }
@@ -79,6 +86,10 @@
             '<button type="button" class="mdp-nav" data-step="-1" aria-label="Previous month">&#8249;</button>' +
             '<select class="mdp-month" aria-label="Month"></select>' +
             '<select class="mdp-year" aria-label="Year"></select>' +
+            '<div class="mdp-yearbox" hidden>' +
+            '<input type="text" class="mdp-yearinput" inputmode="numeric" maxlength="4" autocomplete="off" role="combobox" aria-label="Year, type to search" aria-autocomplete="list" aria-expanded="false" aria-controls="mdpYearList">' +
+            '<ul class="mdp-yearlist" id="mdpYearList" role="listbox" aria-label="Years" hidden></ul>' +
+            '</div>' +
             '<button type="button" class="mdp-nav" data-step="1" aria-label="Next month">&#8250;</button>' +
             '</div>' +
             '<div class="mdp-grid" role="grid"></div>' +
@@ -91,6 +102,7 @@
         // Month / year dropdown: move the view AND change the date (same day, clamped)
         pop.querySelector('.mdp-month').addEventListener('change', function () { pickMonthYear(viewY, +this.value); });
         pop.querySelector('.mdp-year').addEventListener('change', function () { pickMonthYear(+this.value, viewM); });
+        buildYearSearch();
 
         pop.addEventListener('click', function (e) {
             var b = e.target.closest('button');
@@ -105,6 +117,7 @@
         });
 
         pop.addEventListener('keydown', function (e) {
+            if (e.defaultPrevented) return; // handled by the year search
             if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
             var day = e.target.closest('.mdp-day');
             if (!day) return;
@@ -125,8 +138,109 @@
         });
     }
 
+    // ---- searchable year ----
+    function searchable() { return input.hasAttribute('data-year-search'); }
+    function yearBox() { return pop.querySelector('.mdp-yearinput'); }
+    function yearList() { return pop.querySelector('.mdp-yearlist'); }
+    function yearAllowed(y, b) { return !(b.min && y < b.min.getFullYear()) && !(b.max && y > b.max.getFullYear()); }
+
+    function setActiveYear(li) {
+        yearList().querySelectorAll('.is-active').forEach(function (o) { o.classList.remove('is-active'); });
+        if (!li) { yearBox().removeAttribute('aria-activedescendant'); return; }
+        li.classList.add('is-active');
+        yearBox().setAttribute('aria-activedescendant', li.id);
+        // scroll only the list, never the page
+        var ul = yearList();
+        if (li.offsetTop < ul.scrollTop) ul.scrollTop = li.offsetTop - 4;
+        else if (li.offsetTop + li.offsetHeight > ul.scrollTop + ul.clientHeight) ul.scrollTop = li.offsetTop + li.offsetHeight - ul.clientHeight + 4;
+    }
+
+    function showYears(query) {
+        var ul = yearList(), b = bounds(), active = null, firstOk = null;
+        ul.innerHTML = '';
+        yearRange(b).forEach(function (y) {
+            // "90" finds 1990, "19" finds 19xx
+            if (query && String(y).indexOf(query) === -1) return;
+            var li = el('li', '', String(y));
+            li.id = 'mdpYear' + y;
+            li.dataset.year = y;
+            li.setAttribute('role', 'option');
+            li.setAttribute('aria-selected', y === viewY ? 'true' : 'false');
+            if (!yearAllowed(y, b)) li.setAttribute('aria-disabled', 'true');
+            else { if (!firstOk) firstOk = li; if (y === viewY) active = li; }
+            ul.appendChild(li);
+        });
+        if (!ul.children.length) ul.appendChild(el('li', 'mdp-noyear', 'No year found'));
+        ul.hidden = false;
+        yearBox().setAttribute('aria-expanded', 'true');
+        setActiveYear(active || firstOk);
+    }
+
+    function hideYears() {
+        yearList().hidden = true;
+        yearBox().setAttribute('aria-expanded', 'false');
+        yearBox().removeAttribute('aria-activedescendant');
+        yearBox().value = viewY; // unfinished search text goes back to the shown year
+    }
+
+    function chooseYear(li) {
+        if (!li || !li.dataset.year || li.getAttribute('aria-disabled') === 'true') return;
+        pickMonthYear(+li.dataset.year, viewM);
+        hideYears();
+        yearBox().select();
+    }
+
+    function buildYearSearch() {
+        var box = yearBox(), ul = yearList();
+        box.addEventListener('focus', function () { box.select(); showYears(''); });
+        // A click always selects the whole year, so typing replaces it (the browser would drop the selection)
+        box.addEventListener('mousedown', function (e) {
+            e.preventDefault();
+            box.focus({ preventScroll: true });
+            box.select();
+            if (ul.hidden) showYears('');
+        });
+        box.addEventListener('input', function () {
+            box.value = box.value.replace(/\D/g, '');
+            showYears(box.value);
+            // a full, allowed year needs no Enter
+            if (box.value.length === 4) {
+                var li = ul.querySelector('[data-year="' + box.value + '"]');
+                if (li) chooseYear(li);
+            }
+        });
+        box.addEventListener('blur', hideYears);
+        box.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (ul.hidden) { showYears(''); return; }
+                var ok = [].slice.call(ul.querySelectorAll('[data-year]:not([aria-disabled])'));
+                var i = ok.indexOf(ul.querySelector('.is-active')) + (e.key === 'ArrowDown' ? 1 : -1);
+                if (ok.length) setActiveYear(ok[Math.max(0, Math.min(ok.length - 1, i))]);
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (!ul.hidden) chooseYear(ul.querySelector('.is-active'));
+            } else if (e.key === 'Escape' && !ul.hidden) {
+                e.preventDefault(); // first Escape closes the list, the next one the calendar
+                hideYears();
+            }
+        });
+        ul.addEventListener('mousedown', function (e) { e.preventDefault(); }); // keep focus in the box
+        ul.addEventListener('mousemove', function (e) {
+            var li = e.target.closest('[data-year]:not([aria-disabled])');
+            if (li && !li.classList.contains('is-active')) setActiveYear(li);
+        });
+        ul.addEventListener('click', function (e) { chooseYear(e.target.closest('li')); });
+    }
+
     function pickMonthYear(y, m) {
         var b = bounds();
+        if (searchable() && !parse(input.value)) { // no day chosen yet: only move the calendar
+            var v = clamp(new Date(y, m, 1), b);
+            viewY = v.getFullYear(); viewM = v.getMonth();
+            render();
+            return;
+        }
         var cur = parse(input.value) || today();
         var d = new Date(y, m, Math.min(cur.getDate(), daysIn(y, m)));
         d = clamp(d, b);
@@ -150,6 +264,9 @@
         ys.innerHTML = '';
         years.forEach(function (y) { var o = el('option', '', String(y)); o.value = y; ys.appendChild(o); });
         ys.value = viewY;
+        ys.hidden = searchable();
+        pop.querySelector('.mdp-yearbox').hidden = !searchable();
+        yearBox().value = viewY;
 
         ms.innerHTML = '';
         MONTHS.forEach(function (name, i) {
@@ -212,6 +329,7 @@
         var host = input.closest('.modal') || document.body;
         if (pop.parentNode !== host) host.appendChild(pop);
         render();
+        hideYears();
         pop.classList.add('is-open');
         input.setAttribute('aria-expanded', 'true');
         position();

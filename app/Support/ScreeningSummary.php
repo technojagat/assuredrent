@@ -81,8 +81,6 @@ class ScreeningSummary
             'latest'      => $latest,
             'paidPayment' => $paid,
             'report'      => $report,
-            // add/update by tanmay das 04-12-26: the tenant verified their income themselves (date only, no figures)
-            'selfVerifiedAt' => IncomeVerification::selfVerifiedAt([(int) $application->tenant_id])->get((int) $application->tenant_id),
         ];
     }
 }

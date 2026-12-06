@@ -33,7 +33,6 @@ class IncomeVerificationReminderMail extends Mailable implements ShouldQueue
         return new Content(
             view: 'emails.bank_verification.reminder',
             with: [
-                'selfRequested' => $this->verification->isSelfRequested(), // add/update by tanmay das 04-12-26
                 'tenantName' => $tenant->display_name
                     ?? trim(collect([
                         $tenant->first_name,
@@ -41,7 +40,7 @@ class IncomeVerificationReminderMail extends Mailable implements ShouldQueue
                         $tenant->last_name,
                     ])->filter()->implode(' ')),
 
-                'verificationUrl' => $this->verification->tenantStartUrl(), // add/update by tanmay das 04-12-26: tracked link
+                'verificationUrl' => $this->verification->iframe_url,
 
                 'propertyLine' => trim(
                     implode(' / ', array_filter([
@@ -51,12 +50,6 @@ class IncomeVerificationReminderMail extends Mailable implements ShouldQueue
                 ),
 
                 'expiresAt' => $this->verification->expires_at,
-                // add/update by tanmay das 04-12-26: the view needs both -- without them the reminder never rendered, so
-                // no reminder email was ever sent
-                'landlordName' => $this->verification->landlord?->name ?? $property?->user?->name ?? 'Your landlord',
-                'applicationId' => $this->verification->reference_id
-                    ?: optional($this->verification->application)->application_id
-                    ?: ('#' . $this->verification->application_id),
             ]
         );
     }

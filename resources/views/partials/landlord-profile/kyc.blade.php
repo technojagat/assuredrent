@@ -1,6 +1,5 @@
 {{-- add/update by tanmay das 02-12-26 - read-only KYC details of a landlord (admin landlord profile page).
-     Expects: $user, $profile, $kyc (latest TenantKycVerification or null).
-     add/update by tanmay das 04-12-26: also used on the admin tenant profile page; optional $roleLabel (default 'landlord') --}}
+     Expects: $user, $profile, $kyc (latest TenantKycVerification or null) --}}
 @php
     [$kycLabel, $kycBadge] = \App\Models\TenantKycVerification::statusBadge($kyc->status ?? null);
     [$nameLabel, $nameBadge] = match ($kyc->name_match_status ?? null) {
@@ -15,7 +14,7 @@
 @endphp
 
 @if(!$kyc)
-    <p class="mb-0"><span class="badge badge-secondary mr-2">Not Started</span> This {{ $roleLabel ?? 'landlord' }} has not started KYC yet.</p>
+    <p class="mb-0"><span class="badge badge-secondary mr-2">Not Started</span> This landlord has not started KYC yet.</p>
 @else
     <div class="row">
         <div class="col-lg-6 mb-3">
@@ -47,6 +46,19 @@
                         </td>
                     </tr>
                     <tr><th>Date of Birth (from ID)</th><td>{{ $kyc->id_date_of_birth ? $kyc->id_date_of_birth->format('d M Y') : '—' }}</td></tr>
+                    <tr>
+                        <th>Date of Birth (registration)</th>
+                        <td>
+                            {{ $user->date_of_birth ? $user->date_of_birth->format('d M Y') : '—' }}
+                            @if($user->date_of_birth && $kyc->id_date_of_birth)
+                                @if($kyc->id_date_of_birth->isSameDay($user->date_of_birth))
+                                    <span class="badge badge-success ml-1">Matches the ID</span>
+                                @else
+                                    <span class="badge badge-danger ml-1">Differs from the ID</span>
+                                @endif
+                            @endif
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>

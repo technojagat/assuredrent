@@ -31,10 +31,6 @@
     background-color: #343a40;
     color: #fff;
   }
-  /* add/update by tanmay das 04-12-26: KYC Details tab red until KYC is approved (same as the landlord page) */
-  .nav-tabs .nav-link.tab-alert,
-  .nav-tabs .nav-link.tab-alert i { color: #c62828 !important; }
-  body.role-admin .content-wrapper .nav-tabs .nav-link.tab-alert.active { border-color: #c62828 !important; }
 </style>
 @endpush
 
@@ -53,10 +49,6 @@
     'Rejected' => 'badge-danger',
     'Review'   => 'badge-info',
   ][$status] ?? 'badge-secondary';
-
-  // add/update by tanmay das 04-12-26: KYC badge in the header; the KYC tab stays red until KYC is approved
-  [$kycLabel, $kycBadge] = \App\Models\TenantKycVerification::statusBadge($kyc->status ?? null);
-  $kycDone = $kyc && $kyc->isApproved();
 
   $exactUpdatedAt = optional($profile->updated_at)->format('d M Y');
   $humanUpdatedAt = optional($profile->updated_at)->diffForHumans();
@@ -105,10 +97,6 @@
     <span class="badge {{ $statusBadgeClass }} align-self-center mx-2" style="font-size:.95rem;">
       Status: {{ $status }}
     </span>
-    {{-- add/update by tanmay das 04-12-26 --}}
-    <span class="badge {{ $kycBadge }} align-self-center" style="font-size:.95rem;">
-      KYC: {{ $kycLabel }}
-    </span>
   </div>
 
   @if($status === 'Rejected' && filled($profile->admin_note))
@@ -153,13 +141,6 @@
   <li class="nav-item">
     <a class="nav-link" id="credit-score-tab" data-toggle="tab" href="#credit-score" role="tab">
       <i class="fas fa-tachometer-alt mr-1"></i> Credit Score
-    </a>
-  </li>
-  {{-- add/update by tanmay das 04-12-26: KYC Details tab, same as the admin landlord profile page --}}
-  <li class="nav-item">
-    <a class="nav-link {{ $kycDone ? '' : 'tab-alert' }}" id="kyc-tab" data-toggle="tab" href="#kyc" role="tab">
-      <i class="fas fa-id-card mr-1"></i> KYC Details
-      @unless($kycDone)<span class="sr-only"> (KYC not complete)</span>@endunless
     </a>
   </li>
 </ul>
@@ -344,18 +325,6 @@
       </div>
       <div class="card-body">
         @include('partials.tenant-profile.credit-score', ['user' => $user, 'profile' => $profile])
-      </div>
-    </div>
-  </div>
-
-  {{-- KYC DETAILS TAB (add/update by tanmay das 04-12-26) --}}
-  <div class="tab-pane fade" id="kyc" role="tabpanel" aria-labelledby="kyc-tab">
-    <div class="card form-card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">KYC Details</h5>
-      </div>
-      <div class="card-body">
-        @include('partials.landlord-profile.kyc', ['user' => $user, 'profile' => $profile, 'kyc' => $kyc, 'roleLabel' => 'tenant'])
       </div>
     </div>
   </div>

@@ -521,18 +521,6 @@ public function storeStep2(TenantReferenceRequest $request)
         // add/update by tanmay das 07-10-26: KYC status in the page header (latest verification, or null)
         $kyc = $user->kycVerification;
 
-        // add/update by tanmay das 04-12-26: Income Verification tab -- every request for this tenant (their own and
-        // landlords'), the open own request, and the consent shown before starting one
-        $ivRequests = \App\Models\IncomeVerification::where('tenant_id', $user->id)
-            ->with(['property:id,property_title,property_identifier', 'landlord:id,name', 'application:id,application_id'])
-            ->latest('id')
-            ->get();
-        $ivOpenSelf = TenantIncomeVerificationController::openRequest($user->id);
-        $ivLatestSelf = $ivRequests->firstWhere('requested_by', \App\Models\IncomeVerification::REQUESTED_BY_TENANT);
-        $ivAckItems = \App\Models\RequiredDocument::forContext(\App\Models\RequiredDocument::CONTEXT_TENANT_INCOME_VERIFICATION)
-            ->active()->ordered()->get();
-
-        return view('tenant.application.show', compact('profile','references','documents','user','vehicles','kyc',
-            'ivRequests', 'ivOpenSelf', 'ivLatestSelf', 'ivAckItems'));
+        return view('tenant.application.show', compact('profile','references','documents','user','vehicles','kyc'));
     }
 }

@@ -44,6 +44,7 @@ class User extends Authenticatable
         // NEW name parts & avatar
         'first_name',
         'middle_name',
+        'date_of_birth', // add/update by tanmay das 30-11-26
         'last_name',
         'avatar',
 
@@ -75,6 +76,7 @@ class User extends Authenticatable
             'is_verified'       => 'boolean',
             'password'          => 'hashed',
             'last_login_at'     => 'datetime',
+            'date_of_birth'     => 'date', // add/update by tanmay das 30-11-26
         ];
     }
 
@@ -356,5 +358,57 @@ public function hasApprovedKyc(): bool
             $next = ((int) $max) + 1;
             return $prefix . str_pad((string)$next, 6, '0', STR_PAD_LEFT);
         });
+    }
+
+    // add/update by tanmay das 30-11-26: date of birth - one rule set for register/details and /profile.
+    public const MIN_AGE = 18;
+
+    public static function dateOfBirthMax(): string
+    {
+        return now()->subYears(self::MIN_AGE)->toDateString();
+    }
+
+    public static function dateOfBirthRules(bool $required = true): array
+    {
+        return [
+            $required ? 'required' : 'nullable',
+            'date_format:Y-m-d',
+            'before_or_equal:'.self::dateOfBirthMax(),
+            'after_or_equal:1900-01-01',
+        ];
+    }
+
+    public static function dateOfBirthMessages(): array
+    {
+        return [
+            'date_of_birth.required'        => 'Please enter your date of birth.',
+            'date_of_birth.date_format'     => 'Please enter a valid date of birth.',
+            'date_of_birth.before_or_equal' => 'You must be at least '.self::MIN_AGE.' years old to register.',
+            'date_of_birth.after_or_equal'  => 'Please enter a valid date of birth.',
+        ];
+    }
+
+    /**
+     * Date of birth to show on profiles: the KYC-verified one when there is one (Didit ID scan, or the
+     * landlord profile copy of it), otherwise what the user entered at registration.
+     * ['date' => ?Carbon, 'verified' => bool, 'entered' => ?Carbon, 'mismatch' => bool]
+     */
+    public function dateOfBirthInfo($kyc = null, $landlordProfile = null): array
+    {
+        $kyc = $kyc ?? $this->kycVerification;
+        $verified = null;
+        if ($kyc && method_exists($kyc, 'isApproved') && $kyc->isApproved() && $kyc->id_date_of_birth) {
+            $verified = $kyc->id_date_of_birth;
+        } elseif ($landlordProfile && $landlordProfile->date_of_birth) {
+            $verified = $landlordProfile->date_of_birth;
+        }
+        $entered = $this->date_of_birth;
+
+        return [
+            'date'     => $verified ?: $entered,
+            'verified' => (bool) $verified,
+            'entered'  => $entered,
+            'mismatch' => $verified && $entered && $verified->toDateString() !== $entered->toDateString(),
+        ];
     }
 }

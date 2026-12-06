@@ -32,8 +32,6 @@ class RequiredDocument extends Model
     // add/update by tanmay das 06-10-26: consent the tenant ticks before uploading the move-in
     // inspection report (tenant application -> Agreement tab).
     public const CONTEXT_TENANT_INSPECTION_REPORT = 'tenant_inspection_report';
-    // add/update by tanmay das 04-12-26: consent a tenant accepts before starting their own income verification
-    public const CONTEXT_TENANT_INCOME_VERIFICATION = 'tenant_income_verification';
     // add/update by tanmay das 30-11-26: acknowledgement gate shown to the landlord before
     // starting/retrying Didit KYC verification (per landlord profile).
     public const CONTEXT_LANDLORD_KYC_VERIFICATION = 'landlord_kyc_verification';

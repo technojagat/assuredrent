@@ -1312,18 +1312,6 @@ $files = [
                                     <div class="table-responsive">
                                         <table class="table table-kv mb-3">
                                             <tbody>
-                                                {{-- add/update by tanmay das 04-12-26: the tenant verified their income themselves
-                                                     (status and date only -- the figures are in your own paid report) --}}
-                                                @if (!empty($iv['selfVerifiedAt']))
-                                                    <tr>
-                                                        <th>Verified by Tenant</th>
-                                                        <td>
-                                                            <span class="badge badge-success"><i class="fas fa-check-circle mr-1" aria-hidden="true"></i>Income verified by the tenant</span>
-                                                            <span class="text-muted small ml-1">{{ $iv['selfVerifiedAt']->format('d M Y') }}</span>
-                                                            <div class="small text-muted mt-1">The tenant verified their income through Inverite from their own profile. Request your own income verification to see the full income report.</div>
-                                                        </td>
-                                                    </tr>
-                                                @endif
                                                 <tr>
                                                     <th>Status</th>
                                                     <td>

@@ -131,8 +131,6 @@ class TenantDashboardController extends Controller
                 'iv.iframe_url',
                 'iv.email_sent_at',
                 'iv.expires_at',
-                'iv.requested_by', // add/update by tanmay das 04-12-26: the tenant's own requests too
-                'iv.reference_id',
                 'p.property_title',
                 'p.property_identifier', // add/update by tanmay das 28-10-26
                 'l.name as landlord_name',

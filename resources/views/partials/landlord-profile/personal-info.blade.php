@@ -11,6 +11,7 @@
     $personalEditUrl = $personalEditUrl ?? null;
     $showAdminMeta   = $showAdminMeta ?? false;
     $avatarUrl       = $user->avatar_url;
+    $dob             = $profile?->date_of_birth ?: $kyc?->id_date_of_birth;
 @endphp
 
 <div class="row">
@@ -43,6 +44,11 @@
                     <tr><th>First Name</th><td>{{ $user->first_name ?: '—' }}</td></tr>
                     <tr><th>Middle Name</th><td>{{ $user->middle_name ?: '—' }}</td></tr>
                     <tr><th>Last Name</th><td>{{ $user->last_name ?: '—' }}</td></tr>
+                    <tr>
+                        <th>Date of Birth</th>
+                        {{-- add/update by tanmay das 30-11-26: verified (KYC / profile) date, else the one entered at registration --}}
+                        <td>@include('partials.dob-cell', ['user' => $user, 'kyc' => $kyc ?? null, 'landlordProfile' => $profile])</td>
+                    </tr>
                     <tr><th>Email</th><td>
                         @if($user->email)<a href="mailto:{{ $user->email }}">{{ $user->email }}</a>@else — @endif
                     </td></tr>

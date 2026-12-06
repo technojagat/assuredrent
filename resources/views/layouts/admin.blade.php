@@ -43,6 +43,7 @@
   <link href="{{ asset('public/css/address-autocomplete.css') }}" rel="stylesheet">
   {{-- add/update by tanmay das 23-07-26 - cache-bust so edits to this file are picked up without a hard refresh --}}
   <link rel="stylesheet" href="{{ asset('public/admin/css/custom-style.css') }}?v={{ @filemtime(public_path('admin/css/custom-style.css')) }}">
+  <link rel="stylesheet" href="{{ asset('public/admin/css/modern-datepicker.css') }}?v={{ @filemtime(public_path('admin/css/modern-datepicker.css')) }}">
   @stack('styles')
   @yield('style')
 

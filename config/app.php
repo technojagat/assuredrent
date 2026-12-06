@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'EST',
+    'timezone' => env('APP_TIMEZONE', 'America/Toronto'),
 
     // add/update by tanmay das 24-10-26: App\Support\BackgroundRunner (queue + scheduler from site traffic, for the
     // FTP-only live server). null = on everywhere except APP_ENV=local; set WEB_RUNNER=true/false in .env to force it.

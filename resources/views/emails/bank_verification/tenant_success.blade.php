@@ -20,20 +20,18 @@
         </p>
 
         <p>
-            Thank you! Your income verification has been completed successfully{{ !empty($selfRequested) ? ' and saved on your tenant profile.' : ' and submitted as part of your rental application.' }}
+            Thank you! Your income verification has been completed successfully and submitted as part of your rental application.
         </p>
 
         <div style="background:#f9fafb;border-left:4px solid #1f4b99;padding:15px 20px;margin:25px 0;">
 
-            @if(!empty($propertyLine))
             <p style="margin:0 0 10px 0;">
                 <strong>Property:</strong><br>
                 {{ $propertyLine }}
             </p>
-            @endif
 
             <p style="margin:0 0 10px 0;">
-                <strong>{{ !empty($selfRequested) ? 'Reference' : 'Application Reference' }}:</strong><br>
+                <strong>Application Reference:</strong><br>
                 {{ $applicationId }}
             </p>
 
@@ -44,11 +42,9 @@
 
         </div>
 
-        @unless(!empty($selfRequested))
         <p>
             Your landlord has been notified that your income verification has been completed. No further action is required unless they contact you for additional information.
         </p>
-        @endunless
 
         <p>
             Thank you,<br>
@@ -59,7 +55,7 @@
 
     <!-- Footer -->
     <div style="background:#f3f4f6;padding:20px;text-align:center;font-size:12px;color:#6b7280;">
-        This email was sent regarding {{ !empty($selfRequested) ? 'your income verification' : 'your rental application' }}.<br>
+        This email was sent regarding your rental application.<br>
         © {{ now()->year }} {{ config('app.name') }}. All rights reserved.
     </div>
 

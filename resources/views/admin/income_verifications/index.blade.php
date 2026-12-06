@@ -84,7 +84,7 @@
               <td>{{ $verifications->firstItem() + $i }}</td>
               <td><span class="application-no">{{ optional($iv->application)->application_id ?? '—' }}</span></td>
               <td>{{ optional($iv->tenant)->name ?? '—' }}</td>
-              <td>{{ $iv->isSelfRequested() ? 'Tenant (self)' : (optional($iv->landlord)->name ?? '—') }}</td> {{-- add/update by tanmay das 04-12-26 --}}
+              <td>{{ optional($iv->landlord)->name ?? '—' }}</td>
               <td><span class="property-name">{{ optional($iv->property)->property_title ?? '—' }}</span></td>
               <td>{{ $iv->reference_id ?? '—' }}</td>
               <td>{{ $iv->request_guid ?? '—' }}</td>

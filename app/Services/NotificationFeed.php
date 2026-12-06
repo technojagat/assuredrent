@@ -533,18 +533,8 @@ class NotificationFeed
             ->where(fn ($q) => $q->whereNull('iv.expires_at')->orWhere('iv.expires_at', '>', Carbon::now()))
             ->orderByDesc('iv.id')
             ->limit(self::MAX_ITEMS)
-            ->get(['iv.id', 'iv.email_sent_at', 'iv.created_at', 'iv.requested_by', 'p.property_title', 'p.property_identifier', 'l.name as landlord_name', 'ta.application_id as application_code'])
-            ->map(fn ($r) => $r->requested_by === 'tenant'
-                // add/update by tanmay das 04-12-26: the tenant's own request, started from their profile
-                ? self::row(
-                    'ivreq:' . $r->id,
-                    'fa-money-bill-wave',
-                    'Finish your income verification',
-                    'You started an income verification on your profile. Complete it using the secure link before it expires.',
-                    $r->email_sent_at ?: $r->created_at,
-                    route('tenant.app.show') . '#income',
-                )
-                : self::row(
+            ->get(['iv.id', 'iv.email_sent_at', 'iv.created_at', 'p.property_title', 'p.property_identifier', 'l.name as landlord_name', 'ta.application_id as application_code'])
+            ->map(fn ($r) => self::row(
                 'ivreq:' . $r->id,
                 'fa-money-bill-wave',
                 'Income verification requested',

@@ -192,12 +192,26 @@
                 </div>
 
                 <div class="form-row">
-                  <div class="form-group col-md-6">
+                  <div class="form-group {{ !empty($showDob) ? 'col-md-4' : 'col-md-6' }}">
                     <label>Email <span class="text-danger">*</span></label>
                     <input type="email" name="email" value="{{ old('email', $user->email) }}" class="form-control" required {{ !empty($identityLocked) ? 'disabled' : '' }}>
                   </div>
 
-                  <div class="form-group col-md-6">
+                  {{-- add/update by tanmay das 30-11-26: date of birth (tenant / landlord) --}}
+                  @if(!empty($showDob))
+                    <div class="form-group col-md-4">
+                      <label for="date_of_birth">Date of Birth @if($dobEditable)<span class="text-danger">*</span>@endif</label>
+                      <input type="date" name="date_of_birth" id="date_of_birth"
+                             value="{{ old('date_of_birth', optional($user->date_of_birth)->format('Y-m-d')) }}"
+                             class="form-control @error('date_of_birth') is-invalid @enderror"
+                             min="1900-01-01" max="{{ \App\Models\User::dateOfBirthMax() }}"
+                             {{ $dobEditable ? 'required' : 'disabled' }}>
+                      <small class="form-text text-muted">{{ $dobEditable ? 'You must be at least '.\App\Models\User::MIN_AGE.' years old.' : 'Locked with your name after approval.' }}</small>
+                      @error('date_of_birth') <small class="text-danger d-block">{{ $message }}</small> @enderror
+                    </div>
+                  @endif
+
+                  <div class="form-group {{ !empty($showDob) ? 'col-md-4' : 'col-md-6' }}">
                     <label>Mobile <small class="text-muted">(format: 000-000-0000)</small> <span class="text-danger">*</span></label>
                     <input
                       type="text"

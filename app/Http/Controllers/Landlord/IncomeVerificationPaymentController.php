@@ -201,10 +201,7 @@ class IncomeVerificationPaymentController extends Controller
 
 		// NOTE: If your custom identifiers differ, keep them as you had
 		$metadata = [
-			// add/update by tanmay das 04-12-26: own key + type, so the shared Stripe webhook can tell this payment apart
-			// from a background-check one (it used to send 'bc_payment_id')
-			'iv_payment_id'  => (string)$payment->id,
-			'payment_type'   => 'income_verification',
+			'bc_payment_id'  => (string)$payment->id,
 			'application_id' => (string)($application->application_id ?? $application->id),
 			'landlord_id'    => (string)(auth()->user()->landlord_id ?? auth()->id()),
 			'property_id'    => (string)($application->property->property_identifier ?? $application->property_id),
@@ -267,7 +264,7 @@ class IncomeVerificationPaymentController extends Controller
 			'customer_email' => optional(auth()->user())->email,
 			'expires_at'     => now()->addMinutes(30)->timestamp,
 		], [
-			'idempotency_key' => 'iv-checkout-' . $payment->id, // add/update by tanmay das 04-12-26
+			'idempotency_key' => 'bc-checkout-' . $payment->id,
 		]);
 
 		$payment->update([
@@ -392,42 +389,6 @@ class IncomeVerificationPaymentController extends Controller
 			return response('Invalid', 400);
 		}
 
-		return $this->handleStripeEvent($event, $request);
-	}
-
-	/**
-	 * add/update by tanmay das 04-12-26: true when a Stripe object (checkout session / payment intent) belongs to an
-	 * income-verification payment. Older sessions carry only 'bc_payment_id', but their txn_no starts with 'IVP-'.
-	 */
-	public static function isIncomeVerificationObject($object): bool
-	{
-		$meta = $object->metadata ?? null;
-		if (! $meta) {
-			return false;
-		}
-
-		return ($meta->payment_type ?? null) === 'income_verification'
-			|| isset($meta->iv_payment_id)
-			|| str_starts_with((string) ($meta->txn_no ?? ''), 'IVP-');
-	}
-
-	// add/update by tanmay das 04-12-26: metadata id trusted only when the payment's txn_no matches the one sent to Stripe
-	private function byMetadata($meta): ?IncomeVerificationPayment
-	{
-		$id = (int) ($meta->iv_payment_id ?? $meta->bc_payment_id ?? 0);
-		$payment = $id ? IncomeVerificationPayment::find($id) : null;
-		$txnNo = $meta->txn_no ?? null;
-
-		return ($payment && $txnNo !== null && hash_equals((string) $payment->txn_no, (string) $txnNo)) ? $payment : null;
-	}
-
-	/**
-	 * add/update by tanmay das 04-12-26: event handling, shared by webhook() and the background-check webhook (Stripe
-	 * posts every event of the account to that endpoint). Before, no route reached webhook() at all, so a payment
-	 * was only marked paid if the landlord came back to the success page.
-	 */
-	public function handleStripeEvent($event, Request $request)
-	{
 		switch ($event->type) {
 			case 'checkout.session.completed': {
 					/** @var \Stripe\Checkout\Session $session */
@@ -444,8 +405,8 @@ class IncomeVerificationPaymentController extends Controller
 					$charge = $intent->latest_charge ?? null;
 
 					$payment = IncomeVerificationPayment::where('stripe_checkout_session_id', $session->id)->first();
-					if (! $payment) {
-						$payment = $this->byMetadata($session->metadata ?? null);
+					if (! $payment && isset($session->metadata->bc_payment_id)) {
+						$payment = IncomeVerificationPayment::find((int)$session->metadata->bc_payment_id);
 					}
 
 					if ($payment) {
@@ -460,15 +421,10 @@ class IncomeVerificationPaymentController extends Controller
 							'payment_method_type'         => $intent->payment_method_types[0] ?? null,
 							'receipt_url'                 => $charge->receipt_url ?? null,
 							'paid_at'                     => (($intent->status ?? null) === 'succeeded' || ($session->payment_status ?? null) === 'paid')
-								? ($payment->paid_at ?: now())
+								? now()
 								: $payment->paid_at,
 							'stripe_payload'              => $request->all(),
 						]);
-
-						// add/update by tanmay das 04-12-26: same unlock stamp the success page sets
-						if ($payment->status === 'succeeded' && ! $payment->report_unlocked_at) {
-							$payment->forceFill(['report_unlocked_at' => now()])->save();
-						}
 
 						// Send invoice exactly once
 						if ($payment->status === 'succeeded' && is_null($payment->invoiced_at)) {
@@ -490,8 +446,8 @@ class IncomeVerificationPaymentController extends Controller
 					$charge = $intent->latest_charge ? \Stripe\Charge::retrieve($intent->latest_charge) : null;
 
 					$payment = IncomeVerificationPayment::where('stripe_payment_intent_id', $intent->id)->first();
-					if (! $payment) {
-						$payment = $this->byMetadata($intent->metadata ?? null);
+					if (! $payment && isset($intent->metadata->bc_payment_id)) {
+						$payment = IncomeVerificationPayment::find((int)$intent->metadata->bc_payment_id);
 					}
 
 					if ($payment) {
@@ -502,8 +458,7 @@ class IncomeVerificationPaymentController extends Controller
 							'stripe_balance_txn_id'       => $charge?->balance_transaction,
 							'payment_method_type'         => $intent->payment_method_types[0] ?? null,
 							'receipt_url'                 => $charge?->receipt_url,
-							'paid_at'                     => $payment->paid_at ?: now(),
-							'report_unlocked_at'          => $payment->report_unlocked_at ?: now(), // add/update by tanmay das 04-12-26
+							'paid_at'                     => now(),
 							'stripe_payload'              => $request->all(),
 						]);
 
@@ -523,8 +478,8 @@ class IncomeVerificationPaymentController extends Controller
 					$intent = $event->data->object;
 
 					$payment = IncomeVerificationPayment::where('stripe_payment_intent_id', $intent->id)->first();
-					if (! $payment) {
-						$payment = $this->byMetadata($intent->metadata ?? null);
+					if (! $payment && isset($intent->metadata->bc_payment_id)) {
+						$payment = IncomeVerificationPayment::find((int)$intent->metadata->bc_payment_id);
 					}
 
 					if ($payment) {

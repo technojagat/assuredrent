@@ -31,11 +31,15 @@
     .form-row-3 { grid-template-columns: 1fr; }
   }
 
-  /* add/update by tanmay das 03-12-26: first / middle / last name in one aligned row (date of birth removed) */
-  .identity-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100%; align-items: start; }
+  /* add/update by tanmay das 30-11-26: date of birth - icon stays centred on the input, not the help text below it */
+  /* add/update by tanmay das 02-12-26: first / middle / last name + date of birth share one aligned row */
+  .identity-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; width: 100%; align-items: start; }
   .identity-row .form-group i { top: 25px !important; }
   .identity-row .form-group input { width: 100%; min-width: 0; height: 50px; }
-  @media (max-width: 768px) { .identity-row { grid-template-columns: 1fr; } }
+  .dob-group input { padding-right: 12px !important; }
+  @media (max-width: 1100px) { .identity-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; } }
+  @media (max-width: 576px) { .identity-row { grid-template-columns: 1fr; } }
+  .dob-help { display: block; margin-top: 4px; font-size: 12.5px; color: #475569; }
   .field-label {
     display: block;
     font-size: 13px;
@@ -289,7 +293,7 @@
     <input type="hidden" id="submission_tz" name="submission_tz">
     <script>(function(){try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(tz)document.getElementById("submission_tz").value=tz;}catch(e){}})();</script>
 
-    {{-- Row: First / Middle / Last name --}}
+    {{-- Row: First / Middle / Last name / Date of birth (tenants and landlords, must be 18+) --}}
     <div class="identity-row">
       <div>
         <label class="field-label" for="first_name">First Name</label>
@@ -315,6 +319,19 @@
           <i class="fas fa-user"></i>
           <input type="text" name="last_name" id="last_name" placeholder="Last Name" value="{{ old('last_name') }}" required>
           @error('last_name') <div class="text-danger">{{ $message }}</div> @enderror
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="date_of_birth">Date of Birth</label>
+        <div class="form-group dob-group">
+          <i class="fas fa-calendar-alt"></i>
+          <input type="date" name="date_of_birth" id="date_of_birth" value="{{ old('date_of_birth') }}"
+                 min="1900-01-01" max="{{ \App\Models\User::dateOfBirthMax() }}" required
+                 data-years-back="90" data-year-search
+                 aria-describedby="dobHelp" title="Date of birth - you must be at least {{ \App\Models\User::MIN_AGE }} years old">
+          <small id="dobHelp" class="dob-help">Minimum age: {{ \App\Models\User::MIN_AGE }} years</small>
+          @error('date_of_birth') <div class="text-danger">{{ $message }}</div> @enderror
         </div>
       </div>
     </div>
@@ -526,6 +543,9 @@
 @endsection
 
 @push('custom-script')
+{{-- add/update by tanmay das 02-12-26: same date picker as the dashboards, for the date of birth --}}
+<link rel="stylesheet" href="{{ asset('public/admin/css/modern-datepicker.css') }}?v={{ @filemtime(public_path('admin/css/modern-datepicker.css')) }}">
+<script src="{{ asset('public/admin/js/modern-datepicker.js') }}?v={{ @filemtime(public_path('admin/js/modern-datepicker.js')) }}"></script>
 {{-- add/update by tanmay das 30-11-26: shared profile-picture face check --}}
 <script src="{{ asset('public/js/face-check.js') }}?v={{ @filemtime(public_path('js/face-check.js')) }}"></script>
 <script>

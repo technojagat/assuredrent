@@ -37,8 +37,6 @@ class IncomeVerificationPayment extends Model
         'client_ip',
 
         'paid_at',
-        'invoiced_at',        // add/update by tanmay das 04-12-26
-        'report_unlocked_at', // add/update by tanmay das 04-12-26: was missing, so update() never saved it
 
         'failure_code',
         'failure_message',
@@ -49,8 +47,6 @@ class IncomeVerificationPayment extends Model
     protected $casts = [
         'amount_cents'  => 'integer',
         'paid_at'       => 'datetime',
-        'invoiced_at'   => 'datetime', // add/update by tanmay das 04-12-26
-        'report_unlocked_at' => 'datetime',
         'stripe_payload' => 'array',
     ];
 

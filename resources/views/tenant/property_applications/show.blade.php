@@ -954,7 +954,7 @@
     /* add/update by tanmay das 14-10-26: tab with an upload still to do */
     .nav-tabs .nav-link.tab-pending,
     .nav-tabs .nav-link.tab-pending i { color: #c62828 !important; }
-    .content-wrapper .nav-tabs .nav-link.tab-pending.active { border-color: #c62828 !important; } /* add/update by tanmay das 04-12-26: beats the boxed-tab green border */
+    .nav-tabs .nav-link.tab-pending.active { border-color: #c62828 !important; }
 </style>
 @endpush
 

@@ -19,20 +19,18 @@
         </p>
 
         <p>
-            Your income verification request{{ !empty($selfRequested) ? '' : ' for your rental application' }} has expired and can no longer be completed using the previous verification link.
+            Your income verification request for your rental application has expired and can no longer be completed using the previous verification link.
         </p>
 
         <div style="background:#f9fafb;border-left:4px solid #1f4b99;padding:15px 20px;margin:25px 0;">
 
-            @if(!empty($propertyLine))
             <p style="margin:0 0 10px 0;">
                 <strong>Property:</strong><br>
                 {{ $propertyLine }}
             </p>
-            @endif
 
             <p style="margin:0;">
-                <strong>{{ !empty($selfRequested) ? 'Reference' : 'Application Reference' }}:</strong><br>
+                <strong>Application Reference:</strong><br>
                 {{ $applicationId }}
             </p>
 
@@ -45,13 +43,8 @@
         </div>
 
         <p>
-            @if(!empty($selfRequested))
-                {{-- add/update by tanmay das 04-12-26 --}}
-                You can start a new income verification any time from the Income Verification tab on your profile.
-            @else
-                If you still wish to continue your rental application, please contact your landlord
-                <strong>{{ $landlordName }}</strong> to request a new income verification invitation.
-            @endif
+            If you still wish to continue your rental application, please contact your landlord
+            <strong>{{ $landlordName }}</strong> to request a new income verification invitation.
         </p>
 
         <p>
@@ -63,7 +56,7 @@
 
     <!-- Footer -->
     <div style="background:#f3f4f6;padding:20px;text-align:center;font-size:12px;color:#6b7280;">
-        This email was sent regarding {{ !empty($selfRequested) ? 'your income verification' : 'your rental application' }}.<br>
+        This email was sent regarding your rental application.<br>
         © {{ now()->year }} {{ config('app.name') }}. All rights reserved.
     </div>
 

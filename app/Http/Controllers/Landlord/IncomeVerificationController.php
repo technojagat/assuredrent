@@ -352,24 +352,6 @@ class IncomeVerificationController extends Controller
 		return RequiredDocument::needsAcknowledgment($application, RequiredDocument::CONTEXT_LANDLORD_INCOME_VERIFICATION);
 	}
 
-	// add/update by tanmay das 04-12-26: a request still open with the tenant (link sent, not expired)
-	private function activeVerification(TenantApplication $application): ?IncomeVerification
-	{
-		return IncomeVerification::where('application_id', $application->id)
-			->active()
-			->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
-			->latest('id')
-			->first();
-	}
-
-	private function alreadySentMessage(IncomeVerification $active): string
-	{
-		return 'An income verification request was already sent to the tenant'
-			. ($active->email_sent_at ? ' on ' . $active->email_sent_at->format('d M Y') : '')
-			. ($active->expires_at ? ' and is valid until ' . $active->expires_at->format('d M Y') : '')
-			. '. No new request was sent.';
-	}
-
 	// Inverite API
 	public function send(Request $request, int $id, InveriteService $inverite)
 	{
@@ -406,24 +388,18 @@ class IncomeVerificationController extends Controller
 			return back()->with('success', 'The tenant has already completed income verification.');
 		}
 
-		// add/update by tanmay das 04-12-26: this used to re-check 'verified' only, so a request still open with the
-		// tenant could be sent again (new Inverite request + a second email). Checked again under a row lock inside the
-		// transaction, so a double click can't create two either.
-		if ($active = $this->activeVerification($application)) {
-			return back()->with('error', $this->alreadySentMessage($active));
+		$existing = IncomeVerification::where('application_id', $application->id)
+			->whereIn('status', ['verified'])
+			->latest()
+			->first();
+
+		if ($existing) {
+			return back()->with('success', 'An income verification request already exists.');
 		}
 
 		try {
 
 			DB::beginTransaction();
-
-			TenantApplication::whereKey($application->id)->lockForUpdate()->first();
-
-			if ($active = $this->activeVerification($application)) {
-				DB::rollBack();
-
-				return back()->with('error', $this->alreadySentMessage($active));
-			}
 
 			$result = $inverite->createVerification(
 				application: $application,
@@ -491,9 +467,7 @@ class IncomeVerificationController extends Controller
 						STR_PAD_LEFT
 					),
 
-				// add/update by tanmay das 04-12-26: our own signed link -- marks the request "in progress" when the
-				// tenant opens it, then forwards to Inverite (was the raw Inverite URL)
-				verificationUrl: $verification->tenantStartUrl(),
+				verificationUrl: $verification->iframe_url,
 
 				portalUrl: route(
 					'tenant.applications.show',

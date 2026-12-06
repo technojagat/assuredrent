@@ -23,7 +23,7 @@ class TenantProfileApprovalController extends Controller
             $counts[$key] = $base()->where('status', $status)->count();
         }
 
-        $applications = $base()->with('user.kycVerification') // add/update by tanmay das 04-12-26: KYC Status column
+        $applications = $base()->with('user')
             ->where('status', $tabs[$tab])
             ->latest('updated_at')
             ->paginate(15)
@@ -41,9 +41,7 @@ class TenantProfileApprovalController extends Controller
         // add/update by tanmay das 22-10-26: Tenant Track Record card (admin sees every complaint)
         $trackRecord = $user ? \App\Support\TenantTrackRecord::for($user, true) : null;
 
-        $kyc = $user?->kycVerification; // add/update by tanmay das 04-12-26: KYC Details tab, same as the landlord profile page
-
-        return view('admin.tenant_applications.show', compact('profile', 'user', 'vehicles', 'trackRecord', 'kyc'));
+        return view('admin.tenant_applications.show', compact('profile', 'user', 'vehicles', 'trackRecord'));
     }
 
     public function approve(TenantProfile $profile)

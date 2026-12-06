@@ -26,13 +26,12 @@ class RequiredDocumentController extends Controller
         // add/update by tanmay das 29-09-26
         $contactRequestDocs = RequiredDocument::forContext(RequiredDocument::CONTEXT_LANDLORD_CONTACT_REQUEST)->ordered()->get();
         $inspectionConsentDocs = RequiredDocument::forContext(RequiredDocument::CONTEXT_TENANT_INSPECTION_REPORT)->ordered()->get(); // add/update by tanmay das 06-10-26
-        $tenantIvDocs = RequiredDocument::forContext(RequiredDocument::CONTEXT_TENANT_INCOME_VERIFICATION)->ordered()->get(); // add/update by tanmay das 04-12-26
 
         // add/update by tanmay das 17-08-26: "Leasing Forms" tab -- one blank form template per
         // province, uploaded via Admin\ProvinceLeaseFormController.
         $provinces = Province::orderBy('name')->get();
 
-        return view('admin.required_documents.index', compact('landlordDocs', 'tenantDocs', 'tenantConsents', 'backgroundCheckDocs', 'incomeVerificationDocs', 'kycDocs', 'landlordKycDocs', 'provinces', 'contactRequestDocs', 'inspectionConsentDocs', 'tenantIvDocs'));
+        return view('admin.required_documents.index', compact('landlordDocs', 'tenantDocs', 'tenantConsents', 'backgroundCheckDocs', 'incomeVerificationDocs', 'kycDocs', 'landlordKycDocs', 'provinces', 'contactRequestDocs', 'inspectionConsentDocs'));
     }
 
     public function create()
@@ -96,7 +95,6 @@ class RequiredDocumentController extends Controller
             RequiredDocument::CONTEXT_LANDLORD_KYC_VERIFICATION, // add/update by tanmay das 30-11-26
             RequiredDocument::CONTEXT_LANDLORD_CONTACT_REQUEST, // add/update by tanmay das 29-09-26
             RequiredDocument::CONTEXT_TENANT_INSPECTION_REPORT, // add/update by tanmay das 06-10-26
-            RequiredDocument::CONTEXT_TENANT_INCOME_VERIFICATION, // add/update by tanmay das 04-12-26
         ];
     }
 

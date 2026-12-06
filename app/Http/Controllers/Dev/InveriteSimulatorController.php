@@ -83,12 +83,12 @@ class InveriteSimulatorController extends Controller
 
         $verification = $this->findVerification($guid);
 
-        // add/update by tanmay das 04-12-26: same handler as a real failed webhook (status + tenant/landlord emails)
-        app(\App\Services\InveriteService::class)->processFailed(
-            $verification,
-            ['status' => 'Failed', 'fake' => InveriteFakePayload::MARKER],
-            $request->input('reason', 'Simulated failure (local dev)')
-        );
+        $verification->update([
+            'status'              => IncomeVerification::STATUS_FAILED,
+            'failure_reason'      => $request->input('reason', 'Simulated failure (local dev)'),
+            'webhook_payload'     => ['status' => 'Failed', 'fake' => InveriteFakePayload::MARKER],
+            'webhook_received_at' => now(),
+        ]);
 
         return redirect()->route('dev.inverite.simulator', ['guid' => $guid])
             ->with('status', 'Verification marked as FAILED.');

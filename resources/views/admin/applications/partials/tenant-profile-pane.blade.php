@@ -188,13 +188,6 @@
                     <div class="table-responsive">
                         <table class="table table-kv mb-3">
                             <tbody>
-                                {{-- add/update by tanmay das 04-12-26: the tenant verified their income themselves --}}
-                                @if (!empty($iv['selfVerifiedAt']))
-                                <tr><th>Verified by Tenant</th><td>
-                                    <span class="badge badge-success"><i class="fas fa-check-circle mr-1" aria-hidden="true"></i>Income verified by the tenant</span>
-                                    <span class="text-muted small ml-1">{{ $iv['selfVerifiedAt']->format('d M Y') }}</span>
-                                </td></tr>
-                                @endif
                                 <tr><th>Status</th><td>
                                     <span class="badge badge-{{ $ivBadge }}">{{ $ivText }}</span>
                                     @if ($iv['latest']?->verified_at)<span class="text-muted small ml-1">{{ $iv['latest']->verified_at->format('d M Y') }}</span>

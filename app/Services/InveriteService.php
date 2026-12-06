@@ -45,28 +45,16 @@ class InveriteService
 
     public function createVerification(TenantApplication $application, User $tenant): array
     {
-        return $this->createVerificationFor($tenant, (string) $application->application_id, $application);
-    }
-
-    /**
-     * add/update by tanmay das 04-12-26: the Inverite request itself, keyed by a reference id. A landlord request uses
-     * the application number; a tenant's own request (no application) passes its own reference.
-     */
-    public function createVerificationFor(User $tenant, string $referenceId, ?TenantApplication $application = null): array
-    {
         if ($this->isFake()) {
-            $data = $application
-                ? InveriteFakePayload::create($application, $tenant)
-                : InveriteFakePayload::createForReference($referenceId);
+            $data = InveriteFakePayload::create($application, $tenant);
 
             Log::info('Inverite FAKE create (local dev, no API call)', [
-                'application_id' => $application?->id,
-                'reference_id'   => $referenceId,
+                'application_id' => $application->id,
                 'request_guid'   => $data['request_guid'],
             ]);
 
             return [
-                'request_payload' => ['fake' => InveriteFakePayload::MARKER, 'application_id' => $application?->id, 'reference_id' => $referenceId],
+                'request_payload' => ['fake' => InveriteFakePayload::MARKER, 'application_id' => $application->id],
                 'response'        => $data,
                 'request_guid'    => $data['request_guid'],
                 'iframeurl'       => $data['iframeurl'],
@@ -84,7 +72,7 @@ class InveriteService
             'firstname'   => $tenant->first_name ?? "firstname",
             'middlename'  => $tenant->middle_name ?? "Middlename",
             'lastname'    => $tenant->last_name ?? "lastname",
-            'referenceid' => $referenceId,
+            'referenceid' => $application->application_id,
             'ip'          => request()->ip(),
             'type'        => 'web',
             'days'        => 60,
@@ -118,12 +106,11 @@ class InveriteService
 
         $data = $response->json();
 
+        Log::info('Inverite Create Response', $data);
+
         if (!is_array($data)) {
             throw new RuntimeException('Inverite Create API returned a response that is not JSON. Please try again later.');
         }
-
-        // add/update by tanmay das 04-12-26: the response holds the tenant's Inverite username/password -- log keys only
-        Log::info('Inverite Create Response', ['keys' => array_keys($data), 'request_guid' => $data['request_guid'] ?? null]);
 
         if (!empty($data['errors'])) {
             throw new RuntimeException(implode(', ', (array) $data['errors']));
@@ -213,23 +200,11 @@ class InveriteService
 
         $data = $this->fetchVerification($verification->request_guid);
 
-        // add/update by tanmay das 04-12-26: the fetch response is the tenant's bank data -- log the status only
-        $status = is_array($data) ? ($data['status'] ?? null) : null;
-        Log::info('📥 Fetch response', ['request_guid' => $verification->request_guid, 'status' => $status]);
+        Log::info('📥 Fetch response', $data);
 
-        $verification->forceFill([
-            'last_synced_at' => now(),
-            'sync_attempts'  => (int) $verification->sync_attempts + 1,
-        ])->save();
-
-        if ($status === 'Verified') {
+        if (($data['status'] ?? null) === 'Verified') {
 
             return $this->processVerified($verification, $data);
-        }
-
-        // add/update by tanmay das 04-12-26: a failed result found by polling is handled like a failed webhook
-        if (self::isFailedStatus($status)) {
-            return $this->processFailed($verification, $data, $data['message'] ?? $data['error'] ?? null);
         }
 
         return false;
@@ -263,9 +238,11 @@ class InveriteService
             'webhook_received_at' => now(),
         ]);
 
-        // add/update by tanmay das 04-12-26: removed the tenant_applications.income_verification_status write -- that
-        // column does not exist and it is not fillable, so the line never saved anything. The status shown everywhere
-        // is read from income_verifications.
+        if ($verification->application) {
+            $verification->application->update([
+                'income_verification_status'  => IncomeVerification::STATUS_VERIFIED,
+            ]);
+        }
 
         $verification->load([
             'application.tenant',
@@ -275,58 +252,6 @@ class InveriteService
         event(new IncomeVerificationCompleted($verification));
 
         Log::info('🚀 IncomeVerificationCompleted fired');
-
-        return true;
-    }
-
-    /** add/update by tanmay das 04-12-26: Inverite statuses that mean the tenant's verification did not succeed */
-    public static function isFailedStatus(?string $status): bool
-    {
-        return in_array(strtolower((string) $status), ['failed', 'error', 'declined'], true);
-    }
-
-    /**
-     * add/update by tanmay das 04-12-26: one place for a failed verification (webhook, polling, local simulator):
-     * marks it failed and emails the tenant and the landlord, who were not told anything before. A verification that
-     * is already verified or already failed is left alone, so a repeated webhook sends nothing twice.
-     */
-    public function processFailed(IncomeVerification $verification, array $data = [], ?string $reason = null): bool
-    {
-        if (in_array($verification->status, [IncomeVerification::STATUS_VERIFIED, IncomeVerification::STATUS_FAILED], true)) {
-            return false;
-        }
-
-        $verification->update([
-            'status'              => IncomeVerification::STATUS_FAILED,
-            'failure_reason'      => $reason ?: 'Verification failed',
-            'api_response'        => $data ?: $verification->api_response,
-            'webhook_payload'     => $data ?: $verification->webhook_payload,
-            'webhook_received_at' => now(),
-        ]);
-
-        $verification->load(['tenant', 'property.user']);
-
-        $recipients = [
-            'tenant'   => $verification->tenant?->email,
-            'landlord' => $verification->property?->user?->email,
-        ];
-
-        foreach ($recipients as $role => $email) {
-            if (! $email) {
-                continue;
-            }
-            try {
-                \Illuminate\Support\Facades\Mail::to($email)->sendNow(new \App\Mail\IncomeVerificationFailedMail($verification, $role));
-            } catch (\Throwable $e) {
-                Log::error('Income verification failed-email could not be sent', [
-                    'verification_id' => $verification->id,
-                    'role'            => $role,
-                    'error'           => $e->getMessage(),
-                ]);
-            }
-        }
-
-        Log::info('❌ Verification marked as failed', ['verification_id' => $verification->id]);
 
         return true;
     }

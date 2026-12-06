@@ -330,7 +330,6 @@ public function createCheckout(Request $request, TenantApplication $application)
     // NOTE: If your custom identifiers differ, keep them as you had
     $metadata = [
         'bc_payment_id'  => (string)$payment->id,
-        'payment_type'   => 'background_check', // add/update by tanmay das 04-12-26
         'application_id' => (string)($application->application_id ?? $application->id),
         'landlord_id'    => (string)(auth()->user()->landlord_id ?? auth()->id()),
         'property_id'    => (string)($application->property->property_identifier ?? $application->property_id),
@@ -513,15 +512,6 @@ public function createCheckout(Request $request, TenantApplication $application)
             ->with('bc_payment_flash', 'Payment canceled.');
     }
 
-    // add/update by tanmay das 04-12-26: the metadata id is only trusted when the payment's own txn_no matches the one
-    // sent to Stripe, so an id from another payment table can never pick a background-check payment
-    private function byMetadata(int $id, ?string $txnNo): ?BackgroundCheckPayment
-    {
-        $payment = BackgroundCheckPayment::find($id);
-
-        return ($payment && $txnNo !== null && hash_equals((string) $payment->txn_no, (string) $txnNo)) ? $payment : null;
-    }
-
     /** Webhook: source of truth + email trigger (guarded by invoiced_at) */
     public function webhook(Request $request)
     {
@@ -533,13 +523,6 @@ public function createCheckout(Request $request, TenantApplication $application)
         } catch (\Throwable $e) {
             // Log::error('Stripe webhook error', ['msg' => $e->getMessage()]);
             return response('Invalid', 400);
-        }
-
-        // add/update by tanmay das 04-12-26: Stripe sends every event of the account to this one endpoint, including
-        // income-verification checkouts. Those are handed to their own controller; before, their metadata id was
-        // looked up in background_check_payments and could mark an unrelated background-check payment as paid.
-        if (IncomeVerificationPaymentController::isIncomeVerificationObject($event->data->object ?? null)) {
-            return app(IncomeVerificationPaymentController::class)->handleStripeEvent($event, $request);
         }
 
         switch ($event->type) {
@@ -559,7 +542,7 @@ public function createCheckout(Request $request, TenantApplication $application)
 
                 $payment = BackgroundCheckPayment::where('stripe_checkout_session_id', $session->id)->first();
                 if (! $payment && isset($session->metadata->bc_payment_id)) {
-                    $payment = $this->byMetadata((int)$session->metadata->bc_payment_id, $session->metadata->txn_no ?? null); // add/update by tanmay das 04-12-26: txn_no must match
+                    $payment = BackgroundCheckPayment::find((int)$session->metadata->bc_payment_id);
                 }
 
                 if ($payment) {
@@ -605,7 +588,7 @@ public function createCheckout(Request $request, TenantApplication $application)
 
                 $payment = BackgroundCheckPayment::where('stripe_payment_intent_id', $intent->id)->first();
                 if (! $payment && isset($intent->metadata->bc_payment_id)) {
-                    $payment = $this->byMetadata((int)$intent->metadata->bc_payment_id, $intent->metadata->txn_no ?? null); // add/update by tanmay das 04-12-26: txn_no must match
+                    $payment = BackgroundCheckPayment::find((int)$intent->metadata->bc_payment_id);
                 }
 
                 if ($payment) {
@@ -640,7 +623,7 @@ public function createCheckout(Request $request, TenantApplication $application)
 
                 $payment = BackgroundCheckPayment::where('stripe_payment_intent_id', $intent->id)->first();
                 if (! $payment && isset($intent->metadata->bc_payment_id)) {
-                    $payment = $this->byMetadata((int)$intent->metadata->bc_payment_id, $intent->metadata->txn_no ?? null); // add/update by tanmay das 04-12-26: txn_no must match
+                    $payment = BackgroundCheckPayment::find((int)$intent->metadata->bc_payment_id);
                 }
 
                 if ($payment) {

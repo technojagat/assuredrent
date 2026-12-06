@@ -16,7 +16,9 @@ class ProfileController extends Controller
         $user = Auth::user(); // Remove the load() since we no longer have relationships
         $identityLocked = $this->identityLocked($user); // add/update by tanmay das 14-10-26
         $identityLockReason = $this->identityLockReason($user); // add/update by tanmay das 28-10-26
-        return view('profile.edit', compact('user', 'identityLocked', 'identityLockReason'));
+        $showDob     = $this->showsDateOfBirth($user);     // add/update by tanmay das 30-11-26
+        $dobEditable = $this->dateOfBirthEditable($user);
+        return view('profile.edit', compact('user', 'identityLocked', 'identityLockReason', 'showDob', 'dobEditable'));
     }
 
     // add/update by tanmay das 14-10-26: once a tenant's KYC is approved, the name and
@@ -46,6 +48,19 @@ class ProfileController extends Controller
         }
 
         return null;
+    }
+
+    // add/update by tanmay das 30-11-26: date of birth is a tenant / landlord field. It locks together with the
+    // name once the identity is locked (approved profile or KYC) - but only if one is on file, so an older
+    // account that never entered it can still add it.
+    private function showsDateOfBirth($user): bool
+    {
+        return in_array($user->role, ['tenant', 'landlord'], true);
+    }
+
+    private function dateOfBirthEditable($user): bool
+    {
+        return $this->showsDateOfBirth($user) && !($this->identityLocked($user) && $user->date_of_birth);
     }
 
     private function ensurePublicDir(string $relative): string
@@ -94,7 +109,11 @@ class ProfileController extends Controller
             'email'        => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
         ];
 
-        $validated = $request->validate(array_merge($identityRules, [
+        // add/update by tanmay das 30-11-26: date of birth (tenant / landlord, 18+), only while editable
+        $dobEditable = $this->dateOfBirthEditable($user);
+        $dobRules = $dobEditable ? ['date_of_birth' => \App\Models\User::dateOfBirthRules(true)] : [];
+
+        $validated = $request->validate(array_merge($identityRules, $dobRules, [
             // Mobile
             'mobile'       => ['required', 'regex:/^\d{3}-\d{3}-\d{4}$/'],
 
@@ -109,7 +128,7 @@ class ProfileController extends Controller
 
             // Profile picture
             'profile_picture' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ], $passwordRules));
+        ], $passwordRules), \App\Models\User::dateOfBirthMessages());
 
         // Handle password change
         if ($request->filled('current_password')) {
@@ -156,6 +175,9 @@ class ProfileController extends Controller
             $user->name        = trim($validated['first_name'].' '.$validated['last_name']);
 
             $user->email       = $validated['email'];
+        }
+        if ($dobEditable) {
+            $user->date_of_birth = $validated['date_of_birth']; // add/update by tanmay das 30-11-26
         }
         $user->mobile      = $validated['mobile'];
 

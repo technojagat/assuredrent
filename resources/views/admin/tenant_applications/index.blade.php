@@ -45,7 +45,6 @@
           <th>Photo</th> {{-- add/update by tanmay das 07-10-26 --}}
           <th>Name(ID)</th>
           <th>Status</th>
-          <th>KYC Status</th> {{-- add/update by tanmay das 04-12-26 --}}
           <th>Email</th>
           <th>Phone No.</th>
           <th>Date</th>
@@ -77,19 +76,6 @@
               {{ $p->status }}
             </span>
           </td>
-          {{-- add/update by tanmay das 04-12-26: latest KYC status and when it last changed (same as admin/landlord-profiles) --}}
-          @php
-            $kyc = $p->user->kycVerification;
-            [$kycLabel, $kycBadge] = \App\Models\TenantKycVerification::statusBadge($kyc->status ?? null);
-            $kycTz = $p->submission_timezone ?: ($p->user->display_timezone ?: config('app.timezone'));
-            $kycAt = $kyc && $kyc->updated_at ? $kyc->updated_at->copy()->setTimezone($kycTz) : null;
-          @endphp
-          <td class="text-nowrap">
-            <span class="badge {{ $kycBadge }}">{{ $kycLabel }}</span>
-            @if($kycAt)
-              <br><small class="text-muted" title="KYC last updated: {{ $kycAt->format('l, F j, Y g:i A T') }}">{{ $kycAt->format('d M Y, g:i A T') }}</small>
-            @endif
-          </td>
           <td>{{ $p->user->email }}</td>
           <td>{{ $p->user->mobile }}</td>
           
@@ -118,7 +104,7 @@
           </td>
         </tr>
       @empty
-        <tr><td colspan="9" class="text-center py-4">No {{ $tab }} applications found.</td></tr>
+        <tr><td colspan="8" class="text-center py-4">No {{ $tab }} applications found.</td></tr>
       @endforelse
       </tbody>
     </table>

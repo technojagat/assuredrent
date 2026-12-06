@@ -12,11 +12,9 @@ class InveriteWebhookController extends Controller
 {
     public function __invoke(Request $request, InveriteService $service)
     {
-        // add/update by tanmay das 04-12-26: the payload is the tenant's bank data and the headers carry the signature --
-        // only the request id and status are logged now
         Log::info('🔥 Inverite Webhook Received', [
-            'request' => $request->input('request'),
-            'status'  => $request->input('status'),
+            'headers' => $request->headers->all(),
+            'payload' => $request->all(),
         ]);
 
         /*
@@ -49,8 +47,10 @@ class InveriteWebhookController extends Controller
         ), '=');
 
         if (!hash_equals($expectedSignature, $signature)) {
-            // add/update by tanmay das 04-12-26: never log the expected signature (it is a valid signature for this body)
-            Log::warning('❌ Invalid Inverite webhook signature', ['request' => $request->input('request')]);
+            Log::warning('❌ Invalid signature', [
+                'received' => $signature,
+                'expected' => $expectedSignature,
+            ]);
 
             return response()->json(['message' => 'Unauthorized'], 401);
         }
@@ -99,13 +99,19 @@ class InveriteWebhookController extends Controller
             ]);
         }
 
-        if (InveriteService::isFailedStatus($status)) {
-            // add/update by tanmay das 04-12-26: shared handler -- also emails the tenant and the landlord
-            $service->processFailed(
-                $verification,
-                $request->all(),
-                $request->input('message') ?? $request->input('error')
-            );
+        if (in_array($status, ['failed', 'error', 'declined'])) {
+
+            $verification->update([
+                'status' => IncomeVerification::STATUS_FAILED,
+                'failure_reason' => $request->input('message')
+                    ?? $request->input('error')
+                    ?? 'Verification failed',
+                'api_response' => $request->all(),
+                'webhook_payload' => $request->all(),
+                'webhook_received_at' => now(),
+            ]);
+
+            Log::info('❌ Verification marked as failed');
         }
 
         return response()->json([

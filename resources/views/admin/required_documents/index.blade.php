@@ -58,10 +58,6 @@
               <a class="list-group-item list-group-item-action" data-toggle="list" href="#tab-tenant-inspection" role="tab">
                 <i class="fas fa-clipboard-check mr-2"></i> Inspection Report Consent
               </a>
-              {{-- add/update by tanmay das 04-12-26 --}}
-              <a class="list-group-item list-group-item-action" data-toggle="list" href="#tab-tenant-iv" role="tab">
-                <i class="fas fa-file-invoice-dollar mr-2"></i> Income Verification Consent
-              </a>
             </div>
           </div>
 
@@ -155,30 +151,6 @@
                     @include('admin.required_documents._item', ['doc' => $doc])
                   @empty
                     <li class="list-group-item text-muted text-center">No consent items yet &mdash; tenants can upload without ticking anything.</li>
-                  @endforelse
-                </ul>
-              </div>
-
-              {{-- add/update by tanmay das 04-12-26: consent the tenant ticks before starting their own income verification --}}
-              <div class="tab-pane fade" id="tab-tenant-iv" role="tabpanel">
-                <p class="text-muted small mb-2">
-                  Shown as an "Accept Terms &amp; Conditions" popup when a tenant clicks "Verify My Income" on their profile
-                  (Income Verification tab). The tenant must tick every active item &mdash; enforced in the popup and
-                  server-side. The exact wording accepted is saved with each request.
-                </p>
-                <div class="d-flex justify-content-end mb-2">
-                  <a href="{{ route('admin.required-documents.create', ['context' => 'tenant_income_verification']) }}" class="btn btn-primary btn-sm">
-                    <i class="fas fa-plus-circle mr-1"></i> Add Item
-                  </a>
-                </div>
-
-                <p class="text-muted small mb-2">Drag <i class="fas fa-grip-vertical"></i> to reorder (top appears first).</p>
-
-                <ul id="sortable-tenant_income_verification" class="list-group required-doc-sortable">
-                  @forelse($tenantIvDocs as $doc)
-                    @include('admin.required_documents._item', ['doc' => $doc])
-                  @empty
-                    <li class="list-group-item text-muted text-center">No consent items yet &mdash; tenants can start without ticking anything.</li>
                   @endforelse
                 </ul>
               </div>

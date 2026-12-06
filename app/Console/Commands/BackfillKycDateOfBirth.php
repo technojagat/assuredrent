@@ -26,9 +26,6 @@ class BackfillKycDateOfBirth extends Command
             ->whereNull('id_date_of_birth')
             ->whereNotNull('session_id')
             ->where('status', '!=', TenantKycVerification::STATUS_PENDING)
-            // add/update by tanmay das 03-12-26: landlords only once their KYC is approved
-            ->where(fn ($q) => $q->where('status', TenantKycVerification::STATUS_APPROVED)
-                ->orWhereDoesntHave('user', fn ($u) => $u->where('role', 'landlord')))
             ->orderByDesc('id')
             ->get()
             ->reject(fn ($k) => Cache::has('kyc-dob-tried:' . $k->id))

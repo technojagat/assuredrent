@@ -125,8 +125,7 @@ class KycNameMatcher
             'id_first_name' => $idName ? Str::limit($idName['first'], 188) : null,
             'id_last_name' => $idName ? Str::limit($idName['last'], 188) : null,
             'id_full_name' => $idName ? Str::limit($idName['full'], 188) : null,
-            // add/update by tanmay das 03-12-26: a landlord's date of birth is only saved on approval (storeIdMeta)
-            'id_date_of_birth' => ($user?->role !== 'landlord' && $idMeta['dob']) ? $idMeta['dob'] : $kyc->id_date_of_birth?->toDateString(),
+            'id_date_of_birth' => $idMeta['dob'] ?: $kyc->id_date_of_birth?->toDateString(), // add/update by tanmay das 30-11-26
             'id_document_type' => $idMeta['doc_type'] ? Str::limit($idMeta['doc_type'], 97) : $kyc->id_document_type,
             'name_match_status' => $result['status'],
             'name_match_reason' => $result['reason'] ? Str::limit($result['reason'], 497) : null,
@@ -325,15 +324,6 @@ class KycNameMatcher
     {
         if ($kyc->id_date_of_birth && $kyc->id_document_type) {
             return true;
-        }
-
-        // add/update by tanmay das 03-12-26: a landlord's date of birth is saved only once the KYC is approved,
-        // and only from the Didit API (never from the saved webhook data).
-        if ($kyc->user?->role === 'landlord') {
-            if (!$kyc->isApproved()) {
-                return false;
-            }
-            $allowStoredFallback = false;
         }
 
         $meta = ['dob' => null, 'doc_type' => null];

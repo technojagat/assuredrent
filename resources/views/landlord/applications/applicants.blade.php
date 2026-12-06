@@ -356,14 +356,6 @@
                     <div class="screen-tile-label">Income Verification</div>
                     <div class="screen-tile-value">
                       <span class="badge badge-{{ $ivBadge }}">{{ $ivText }}</span>
-                      {{-- add/update by tanmay das 04-12-26: the tenant verified their income themselves (date only) --}}
-                      @php $selfIvAt = $selfIncomeVerified->get((int) $row->tenant_id); @endphp
-                      @if($selfIvAt)
-                        <span class="badge badge-success" data-toggle="tooltip" data-placement="top"
-                              title="The tenant verified their income themselves on {{ $selfIvAt->format('d M Y') }}. Request your own verification for the full report.">
-                          <i class="fas fa-check-circle mr-1" aria-hidden="true"></i>Verified by tenant
-                        </span>
-                      @endif
                       @if(in_array($ivStatus, ['email_sent', 'in_progress', 'verified'], true))
                       <a href="{{ route('landlord.financial.index', $row->app_id) }}" target="_blank" rel="noopener"
                         class="btn btn-sm {{ $ivStatus === 'verified' ? 'btn-success' : 'btn-warning' }} btn-compact"
