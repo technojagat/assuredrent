@@ -1,0 +1,57 @@
+@extends('emails.layouts.base')
+
+@section('heading', $heading)
+
+@section('content')
+  <p style="margin:0 0 14px 0;font-size:14px;line-height:1.6;">
+    The status of your property listing has been updated by the AssuredRent Admin team.
+  </p>
+
+  <p style="margin:16px 0 8px 0;font-size:14px;line-height:1.6;"><strong>Updated Property Details:</strong></p>
+
+  <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:8px 0 16px 0;font-size:14px;">
+    <tr>
+      <td style="padding:6px 0;width:180px;color:#6b7280;">Property Name</td>
+      <td style="padding:6px 0;"><strong>{{ $propertyTitle }}</strong></td>
+    </tr>
+    <tr>
+      <td style="padding:6px 0;width:180px;color:#6b7280;">Property ID</td>
+      <td style="padding:6px 0;"><strong>{{ $propertyId }}</strong></td>
+    </tr>
+    <tr>
+      <td style="padding:6px 0;width:180px;color:#6b7280;">Previous Status</td>
+      <td style="padding:6px 0;"><strong>{{ $oldStatus }}</strong></td>
+    </tr>
+    <tr>
+      <td style="padding:6px 0;width:180px;color:#6b7280;">New Status</td>
+      <td style="padding:6px 0;"><strong>{{ $newStatus }}</strong></td>
+    </tr>
+    <tr>
+      <td style="padding:6px 0;width:180px;color:#6b7280;">Updated On</td>
+      <td style="padding:6px 0;"><strong>{{ $updatedOn }}</strong></td>
+    </tr>
+  </table>
+
+  <p style="margin:0 0 12px 0;font-size:14px;line-height:1.6;">
+    👉 You can log in to your account anytime to view or manage this property:
+    @isset($loginUrl)
+      <a href="{{ $loginUrl }}">{{ $loginUrl }}</a>
+    @else
+      <span style="color:#6b7280;">(login link not provided)</span>
+    @endisset
+  </p>
+
+<!--   <p style="margin:0 0 12px 0;font-size:14px;line-height:1.6;">
+    If you believe this update was made in error, or if you have any questions, please reach out to our support team at
+    <a href="mailto:{{ $supportEmail }}">{{ $supportEmail }}</a>.
+  </p> -->
+
+  <p style="margin:16px 0 0;font-size:14px;line-height:1.6;">
+    Thank you for using AssuredRent.
+  </p>
+
+  <p style="margin:8px 0 0;font-size:14px;line-height:1.6;">
+    Best regards,<br>
+    The AssuredRent Team
+  </p>
+@endsection

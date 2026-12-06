@@ -1,0 +1,1862 @@
+/* =========================================
+   THEME TOKENS (Aligned with Login & Brand Logo)
+========================================= */
+:root{
+  --brand-navy: #1C2E4A;
+  --brand-navy-dark: #0F1B2E;
+  --brand-navy-light: #2A4368;
+  
+  --brand-teal: #00CEA8;
+  --brand-teal-dark: #00B894;
+  --brand-teal-light: #E6FAF6;
+  --brand-teal-glow: rgba(0, 206, 168, 0.28);
+
+  --primary: #1C2E4A;
+  --primary-600: #142339;
+  --primary-700: #0D1726;
+
+  --accent: #00CEA8;
+  --accent-dark: #00B894;
+  --accent-light: #E6FAF6;
+
+  --surface: #ffffff;
+  --surface-2: #fafbfc;
+
+  --text: #1C2E4A;
+  --text-soft: #475569;
+  --muted: #64748b;
+
+  --border: #e2e8f0;
+
+  --success: #00CEA8;
+  --warning: #ffb020;
+  --danger:  #ef4444;
+  --info:    #1C2E4A;
+
+  --shadow-sm: 0 4px 12px rgba(28, 46, 74, 0.04);
+  --shadow-md: 0 8px 22px rgba(28, 46, 74, 0.06);
+  --shadow-lg: 0 16px 36px rgba(28, 46, 74, 0.08);
+
+  /* Loader */
+  --loader-bg: rgba(255,255,255,0.85);
+  --loader-fg: #00CEA8;
+  --loader-shadow: 0 10px 30px rgba(16,24,40,.1);
+}
+
+/* =========================================
+   BASE
+========================================= */
+html{ scroll-behavior:smooth; }
+body{
+  color:var(--text);
+  background: linear-gradient(180deg,#f7fafc 0%,#f8fafb 80%,#ffffff 100%);
+  font-feature-settings:"ss01" 1,"cv01" 1;
+}
+a{ color:var(--brand-teal-dark); text-decoration:none; }
+a:hover{ color:var(--brand-navy); }
+
+/* =========================================
+   SIDEBAR (AdminLTE-friendly + sticky via layout-fixed)
+   - We DO NOT override position on .main-sidebar to avoid breaking layout.
+   - We make the inner .sidebar scroll independently.
+========================================= */
+.main-sidebar{
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+.main-sidebar .brand{
+  text-align:center; 
+  padding:.85rem .75rem .65rem;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--border);
+}
+.main-sidebar .brand img{
+  height: 46px; 
+  width:auto; 
+  max-width: 100%;
+  filter: none;
+}
+.main-sidebar .brand-text{ color:var(--brand-navy)!important; font-weight:700!important; letter-spacing:.2px; }
+
+/* Inner menu: scroll area that fills the viewport under the brand. */
+.layout-fixed .main-sidebar{
+  display: flex;
+  flex-direction: column;
+}
+.layout-fixed .main-sidebar .brand{
+  flex: 0 0 auto;   /* natural height, never squashed */
+}
+.layout-fixed .main-sidebar .sidebar{
+  flex: 1 1 auto;
+  min-height: 0;    /* without this a flex child refuses to shrink, so it would never scroll */
+  height: auto;     /* replaces the calc() guess */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: .75rem;
+}
+
+/* Sidebar nav polish */
+.nav-sidebar .nav-item>.nav-link{ border-radius:12px; transition:.18s ease; }
+.nav-pills .nav-link{
+  border-radius:12px; padding:.65rem .85rem;
+  color:var(--brand-navy)!important; font-weight:600;
+}
+.nav-pills .nav-link .nav-icon{ color:var(--brand-navy); }
+.nav-pills .nav-link:hover{
+  background:var(--brand-teal-light); color:var(--brand-navy)!important; transform:translateX(2px);
+  box-shadow:var(--shadow-sm);
+}
+.nav-pills .nav-link:hover .nav-icon{
+  color:var(--brand-teal-dark);
+}
+.nav-pills .nav-link.active, .nav-pills .show>.nav-link{
+  background:var(--brand-teal-light)!important; 
+  color:var(--brand-navy)!important;
+  font-weight:700!important;
+  border-left: 3px solid var(--brand-teal);
+  box-shadow:var(--shadow-sm);
+}
+.nav-pills .nav-link.active .nav-icon, .nav-pills .show>.nav-link .nav-icon{
+  color:var(--brand-teal-dark)!important;
+}
+
+/* Disabled state helper used in your tenant gating */
+.nav-sidebar .nav-link.nav-disabled{
+  color:#94a3b8!important; pointer-events:none; cursor:not-allowed;
+}
+.nav-sidebar .nav-link.nav-disabled .nav-icon{ color:#cbd5e1!important; }
+
+/* =========================================
+   CARDS
+========================================= */
+.card{
+  border:1px solid var(--border)!important;
+  border-radius:16px!important;
+  background:var(--surface)!important;
+  box-shadow:var(--shadow-md);
+}
+.card-info.card-outline{
+  border-top:3px solid var(--brand-teal)!important;
+}
+.card-primary.card-outline{
+  border-top:3px solid var(--brand-navy)!important;
+}
+.card-header{
+  background:linear-gradient(180deg,#ffffff 0%,#f7f9fb 100%)!important;
+  border-bottom:1px solid var(--border)!important;
+  border-radius:16px 16px 0 0!important;
+  padding:.85rem 1rem!important;
+  font-weight:700;
+  color:var(--brand-navy);
+}
+.card-header-dark{ background:var(--brand-navy)!important; color:#fff!important; }
+.card-body{ padding:1.1rem; }
+.small-muted{ color:var(--muted); }
+
+/* =========================================
+   BUTTONS (+ compact utilities for index tables)
+========================================= */
+.btn{
+  border-radius:12px; font-weight:700; letter-spacing:.2px; padding:.6rem 1rem;
+  transition:transform .05s ease, box-shadow .15s ease;
+}
+.btn:active{ transform:translateY(1px) scale(.99); }
+
+.btn-primary{
+  /* add/update by tanmay das 28-09-26: text/icon white on the teal (was navy) */
+  background:var(--brand-teal)!important; border:none!important; color:#ffffff!important;
+  font-weight:700!important;
+  box-shadow:0 4px 14px rgba(0,206,168,.35);
+}
+.btn-primary:hover{ background:var(--brand-teal-dark)!important; color:#ffffff!important; }
+.btn-outline-primary{ color:var(--brand-navy); border:1.5px solid var(--brand-teal); }
+.btn-outline-primary:hover{ background:var(--brand-teal); color:#ffffff; } /* add/update by tanmay das 28-09-26: was navy */
+.btn-outline-info{ color:var(--brand-teal-dark); border:1.5px solid var(--brand-teal); font-weight:700; }
+.btn-outline-info:hover{ background:var(--brand-teal); color:#ffffff; } /* add/update by tanmay das 28-09-26: was navy */
+.btn-light{ background:#f5f7fb; border:1px solid var(--border); color:var(--brand-navy); }
+.btn-success{ background:var(--brand-teal)!important; border:none; color:#ffffff!important; font-weight:700; } /* add/update by tanmay das 28-09-26: was navy */
+.btn-warning{ background:var(--warning)!important; border:none; color:#1f2937; }
+.btn-danger{ background:var(--danger)!important; border:none; }
+
+/* Compact actions for index lists (properties, applications, users…) */
+.btn-compact{ padding:.3rem .5rem; font-size:.8125rem; border-radius:10px; }
+.table-actions .btn{ padding:.3rem .5rem; font-size:.8125rem; border-radius:10px; }
+
+/* =========================================
+   FORMS
+========================================= */
+.form-group{ margin-bottom:.75rem; }
+label{ font-weight:600; color:var(--brand-navy); margin-bottom:.35rem; }
+
+/* Red asterisk for required labels – add class="req" on labels that are required */
+.req::after{ content:" *"; color:#dc3545; font-weight:600; }
+
+.form-control, .custom-select, .form-select{
+  background:#fff; border:1px solid var(--border); color:var(--brand-navy);
+  border-radius:12px; transition:.15s ease;
+}
+.form-control::placeholder{ color:#94a3b8; }
+.form-control:focus{
+  border-color:var(--brand-teal);
+  box-shadow:0 0 0 .25rem rgba(0,206,168,.16);
+}
+
+.input-group-text{
+  background:#f3f6f9; border:1px solid var(--border); border-radius:12px; color:var(--brand-navy);
+}
+
+.is-invalid{ border-color:var(--danger)!important; }
+.invalid-feedback{ color:var(--danger)!important; }
+
+/* Switches / checks */
+.form-check-input{
+  width:1.25rem; height:1.25rem; cursor:pointer;
+  border:1px solid var(--border); border-radius:.5rem;
+}
+.form-check-input:checked{ background-color:var(--brand-teal); border-color:var(--brand-teal); }
+
+/* =========================================
+   ALERTS & BADGES
+========================================= */
+.alert{ border-radius:14px; border:1px solid var(--border); box-shadow:var(--shadow-md); }
+.alert-danger{ background:#fde2e4!important; color:#58151c!important; }
+.alert-success{ background:#e7fff8!important; color:#064e3b!important; }
+.alert-info{ background:var(--brand-teal-light)!important; color:var(--brand-navy)!important; border-color:rgba(0,206,168,0.3)!important; }
+
+.badge{ font-weight:700; border-radius:999px; padding:.35rem .55rem; }
+.badge-primary{ background:rgba(28,46,74,.1); color:var(--brand-navy); }
+.badge-info{ background:var(--brand-teal-light); color:var(--brand-navy); border:1px solid rgba(0,206,168,0.3); }
+.badge-success{ background:var(--brand-teal-light); color:#00876e; border:1px solid rgba(0,206,168,0.3); }
+.badge-warning{ background:var(--warning); color:#1f2937; }
+.badge-light{ background:#eef2f7; color:#334155; }
+
+/* =========================================
+   TABLES
+========================================= */
+.table{ border-color:var(--border); color:#0f172a; }
+.table thead th{
+  background:#f7f9fc; color:#0f172a; font-weight:700; border-bottom:1px solid var(--border);
+}
+.table tbody tr{ transition:background .12s ease, transform .06s ease; }
+.table tbody tr:hover{ background:#f9fbff; transform:translateY(-1px); }
+.table td,.table th{ vertical-align:middle; }
+
+/* Compact key–value table */
+.table-kv{
+  width:100%;
+  border:1px solid var(--border);
+  border-radius:12px;
+  overflow:hidden;
+}
+.table-kv th{
+  width:40%;
+  background:#f7f9fc;
+  color:#0f172a;
+  font-weight:700;
+  padding:.6rem .75rem;
+  vertical-align:top;
+}
+.table-kv td{ padding:.6rem .75rem; color:#0f172a; }
+.table-kv tbody tr + tr td,
+.table-kv tbody tr + tr th{ border-top:1px solid var(--border); }
+
+/* =========================================
+   PAGE HEADER / SPECIAL CARDS
+========================================= */
+.page-header{
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  margin:.5rem 0 1rem; padding:.75rem 1rem;
+  background:#fff; border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow-md);
+}
+.page-header h1,.page-header h2,.page-header h3{ margin:0; color:#0f172a; font-weight:800; letter-spacing:.2px; }
+.page-header .sub{ color:var(--muted); }
+
+.card-spc-bg{ background:linear-gradient(180deg,#a9c9e9 0%,#c8dbed 100%)!important; }
+.spc-cheader{ color:#2975bd!important; }
+
+/* =========================================
+   UPLOAD TILES (single & list reuse)
+========================================= */
+.upload-tile{
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:#fff;
+  padding:14px;
+  box-shadow:var(--shadow-md);
+}
+/* add/update by tanmay das 17-08-26: flex-wrap so a long form name plus the trailing item
+   (the "Download blank form" link on the tenant apply page, or a status badge elsewhere)
+   drops to a second line on a narrow tile instead of overflowing it. Only takes effect when
+   the row would not have fitted anyway. */
+.upload-tile-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:.35rem; }
+.upload-tile .title{ font-weight:700; color:#0f172a; }
+
+.upload-drop{
+  display:flex; align-items:center; gap:12px;
+  width:100%; min-height:88px; margin:6px 0 2px 0;
+  border:2px dashed rgba(28,121,199,.35);
+  border-radius:14px; padding:14px;
+  background:linear-gradient(180deg,#f9fbff 0%,#ffffff 100%);
+  cursor:pointer; transition:.15s ease;
+}
+.upload-drop:hover{ border-color:var(--primary); box-shadow:0 8px 20px rgba(28,121,199,.12); }
+.upload-drop.dragover{ border-color:var(--primary); background:#f0f6ff; box-shadow:0 10px 28px rgba(28,121,199,.18); }
+.upload-drop.has-file{ border-color:var(--success); background:#f6fffb; box-shadow:0 8px 20px rgba(21,176,151,.2); }
+.upload-icon{ font-size:28px; opacity:.85; }
+.upload-help{ line-height:1.2; }
+.upload-help strong{ color:#0f172a; }
+.upload-help .text-muted{ font-size:.875rem; }
+.upload-input{ display:none; }
+
+/* =========================================
+   TIMELINE (communications)
+========================================= */
+.timeline{ position:relative; padding-left:24px; }
+.timeline::before{ content:""; position:absolute; left:10px; top:0; bottom:0; width:2px; background:#e6e8eb; }
+.timeline-item{ position:relative; margin-bottom:14px; }
+.timeline-dot{
+  position:absolute; left:3px; top:4px; width:14px; height:14px; border-radius:50%;
+  background:#94a3b8; box-shadow:0 0 0 3px #fff; border:1px solid #dbe1ea;
+}
+.timeline-dot.bg-primary{ background:var(--primary); }
+.timeline-dot.bg-success{ background:var(--success); }
+.timeline-content{
+  background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px 12px;
+  box-shadow:0 6px 18px rgba(2,6,23,.05);
+}
+
+/* =========================================
+   PAGINATION
+========================================= */
+.pagination .page-link{ border-radius:10px; border:1px solid var(--border); margin:0 .25rem; }
+.pagination .page-item.active .page-link{ background:var(--primary); border-color:var(--primary); }
+
+/* =========================================
+   LOADER (glass overlay)
+========================================= */
+.app-loader{
+  position:fixed; inset:0; display:grid; place-items:center;
+  backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  z-index:99999; opacity:1; visibility:visible; transition:opacity .25s ease, visibility .25s ease;
+}
+.app-loader.is-hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+.app-loader__glass{ display:flex; flex-direction:column; align-items:center; }
+.app-loader__logo{ width:60px; opacity:1; }
+.app-loader__text{ font-weight:600; color:#0f172a; letter-spacing:.2px; }
+.app-loader__spinner{ width:44px; height:44px; animation:spin 800ms linear infinite; }
+@keyframes spin{ to { transform: rotate(360deg); } }
+
+/* =========================================
+   MISC
+========================================= */
+.footer{ background:#fff; padding:12px; text-align:center; font-size:14px; color:#667085; border-top:1px solid var(--border); }
+.swal2-styled:focus{ outline:none!important; box-shadow:none!important; }
+.bg-danger{ background:red!important; } /* legacy */
+
+.select2-danger .select2-selection {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 .2rem rgba(220,53,69,.25);
+}
+
+.swal2-container {
+  z-index: 200000 !important;
+}
+
+
+/* Full-height shell */
+html, body { height: 100%; }
+.wrapper { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* Make .content-wrapper a flex column and ignore AdminLTE sizing */
+.content-wrapper {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 0 auto !important;
+
+  /* Kill AdminLTE's inline min-height calc */
+  min-height: auto !important;
+  height: auto !important;
+  margin-bottom: 0 !important; /* sometimes AdminLTE adds gaps */
+}
+
+/* Push footer to the bottom of the content-wrapper */
+.content-wrapper > footer.footer {
+  margin-top: auto !important;
+  flex-shrink: 0 !important;
+  width: 100%;
+}
+
+
+/* =========================================
+   MOBILE RESPONSIVENESS FOR INDEX PAGES
+========================================= */
+
+/* Mobile-first responsive adjustments */
+@media (max-width: 768px) {
+  /* Card header adjustments for mobile */
+  .card-header {
+    padding: 0.75rem !important;
+  }
+  
+  .card-header h4 {
+    font-size: 1.1rem;
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+  
+  /* Filter form mobile responsiveness */
+  .card-header .form-inline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  
+  .card-header .form-inline .form-control {
+    margin-right: 0 !important;
+    margin-bottom: 0.5rem;
+    width: 100% !important;
+  }
+  
+  .card-header .form-inline .btn {
+    margin-right: 0.25rem !important;
+    margin-bottom: 0.5rem;
+  }
+  
+  /* Table container scrolling */
+  .table-responsive {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Table mobile optimizations */
+  .table {
+    width: 100%;
+    font-size: 0.875rem;
+  }
+
+  /* add/update by tanmay das 01-11-26: the minimum width only makes sense where the table can scroll
+     sideways. Applied to every .table it pushed key/value tables (property details, ticket info,
+     tenant profile) 650px wide, off the screen or clipped. */
+  .table-responsive .table:not(.table-kv) {
+    min-width: 600px; /* Minimum width for horizontal scrolling */
+  }
+
+  /* Long unbroken values (emails, IDs, URLs) wrap instead of widening the table. Labels (th) use
+     break-word, not anywhere: anywhere lets a label column shrink to one letter. Key/value tables
+     (.table-kv) never scroll, so they get the same treatment even inside a .table-responsive. */
+  .table:not(.table-responsive .table) td,
+  .table-kv td {
+    overflow-wrap: anywhere;
+  }
+  .table:not(.table-responsive .table) th,
+  .table-kv th {
+    overflow-wrap: break-word;
+  }
+  .table:not(.table-responsive .table) td .badge,
+  .table-kv td .badge {
+    white-space: normal;
+    text-align: left;
+  }
+
+  .table thead th {
+    white-space: nowrap;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+  }
+  
+  .table tbody td {
+    padding: 0.5rem 0.75rem;
+    vertical-align: unset;
+  }
+  
+  /* Compact table actions for mobile */
+  .table-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+  
+  .table-actions .btn {
+    padding: 0.25rem 0.4rem;
+    font-size: 0.75rem;
+  }
+  
+  .table-actions .btn i {
+    margin-right: 0 !important;
+  }
+  
+  .table-actions .badge {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.4rem;
+  }
+  
+  /* Property title adjustments */
+  .table td:nth-child(2) {
+    min-width: 150px;
+  }
+  
+  .table td:nth-child(2) .badge {
+    font-size: 0.7rem;
+    display: inline-block;
+    margin-top: 0.25rem;
+  }
+  
+  /* Status badges mobile optimization */
+  .badge {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.5rem;
+  }
+  
+  /* Card footer pagination mobile adjustments */
+  .card-footer .pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+  
+  .card-footer .pagination .page-item .page-link {
+    padding: 0.375rem 0.5rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Extra small devices (phones, less than 576px) */
+@media (max-width: 575.98px) {
+  .card-body {
+    padding: 0.75rem;
+  }
+  
+  .card-header {
+    padding: 0.5rem !important;
+  }
+  
+  .card-header h4 {
+    font-size: 1rem;
+  }
+  
+  .table {
+    font-size: 0.8rem;
+  }
+
+  .table-responsive .table:not(.table-kv) {
+    min-width: 650px; /* Slightly larger minimum width for very small screens */
+  }
+  
+  .table thead th {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.75rem;
+  }
+  
+  .table tbody td {
+    padding: 0.4rem 0.6rem;
+  }
+  
+  /* Filter buttons stack vertically on very small screens */
+  .card-header .form-inline .btn {
+    width: 100%;
+    margin-right: 0 !important;
+    margin-bottom: 0.25rem;
+  }
+  
+  .card-header .form-inline .btn:last-child {
+    margin-bottom: 0;
+  }
+}
+
+/* Medium devices (tablets, 768px and up) */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .card-header .form-inline {
+    flex-wrap: wrap;
+  }
+  
+  .card-header .form-inline .form-control {
+    margin-bottom: 0.5rem;
+    flex: 1 1 auto;
+    min-width: 120px;
+  }
+  
+  .table {
+    font-size: 0.9rem;
+  }
+}
+
+/* Print styles for index pages */
+@media print {
+  .card-header .form-inline {
+    display: none;
+  }
+  
+  .table-actions {
+    display: none;
+  }
+  
+  .table {
+    font-size: 10pt;
+  }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+  .table-actions .btn {
+    padding: 0.4rem 0.6rem;
+    min-height: 44px; /* Minimum touch target size */
+    min-width: 44px;
+  }
+  
+  .table tbody tr:hover {
+    transform: none; /* Remove hover effects on touch devices */
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .table thead th {
+    background: #000;
+    color: #fff;
+    border-color: #000;
+  }
+  
+  .table tbody tr {
+    border-bottom: 2px solid #000;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .table tbody tr {
+    transition: none;
+  }
+  
+  .btn {
+    transition: none;
+  }
+}
+
+/* add/update by tanmay das 04-08-26: keep required-documents checklist
+   edit/delete buttons on one row with a small gap at every breakpoint */
+.required-doc-actions {
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+}
+
+/* =========================================
+   BANNERS INDEX PAGE MOBILE RESPONSIVENESS
+========================================= */
+
+/* Mobile-first responsive adjustments for banners */
+@media (max-width: 768px) {
+  /* Card header adjustments */
+  .card-header.d-flex {
+    flex-direction: column;
+    gap: 0.75rem;
+    text-align: center;
+  }
+  
+  .card-header .mb-0 {
+    margin-bottom: 0 !important;
+  }
+  
+  .card-header .ml-auto {
+    margin-left: 0 !important;
+    margin-top: 0.5rem;
+  }
+  
+  /* Banner list items */
+  .list-group-item.d-flex {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1rem;
+    gap: 0.75rem;
+  }
+  
+  /* Drag handle positioning */
+  .list-group-item .mr-3 {
+    margin-right: 0 !important;
+    align-self: center;
+    font-size: 1.1rem;
+  }
+  
+  /* Banner image */
+  .list-group-item img {
+    width: 100% !important;
+    max-width: 300px;
+    height: auto;
+    margin: 0 auto !important;
+    display: block;
+  }
+  
+  /* Banner content */
+  .list-group-item .flex-fill {
+    width: 100%;
+    text-align: center;
+  }
+  
+  .list-group-item .font-weight-bold {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .list-group-item .text-muted.small {
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  
+  /* Action buttons */
+  .list-group-item .ml-3 {
+    margin-left: 0 !important;
+    margin-top: 0.5rem;
+    align-self: center;
+  }
+
+  .list-group-item .btn-group {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+}
+
+/* Extra small devices (phones, less than 576px) */
+@media (max-width: 575.98px) {
+  /* Card body padding */
+  .card-body {
+    padding: 0.75rem;
+  }
+  
+  /* Banner list items */
+  .list-group-item {
+    padding: 0.75rem;
+  }
+  
+  /* Banner image */
+  .list-group-item img {
+    max-width: 100% !important;
+  }
+  
+  /* Text content */
+  .list-group-item .font-weight-bold {
+    font-size: 1rem;
+  }
+  
+  .list-group-item .text-muted.small {
+    font-size: 0.85rem;
+  }
+  
+  /* Help text */
+  .card-body .text-muted.mb-2 {
+    font-size: 0.9rem;
+    text-align: center;
+    line-height: 1.4;
+  }
+}
+
+/* Medium devices (tablets, 768px to 991px) */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .list-group-item.d-flex {
+    flex-wrap: wrap;
+  }
+  
+  .list-group-item img {
+    width: 180px !important;
+  }
+  
+  .list-group-item .flex-fill {
+    min-width: 200px;
+    flex: 1;
+  }
+}
+
+/* Large devices (desktops, 992px and up) - ensure proper layout */
+@media (min-width: 992px) {
+  .list-group-item.d-flex {
+    align-items: center;
+  }
+  
+  .list-group-item img {
+    width: 200px !important;
+    flex-shrink: 0;
+  }
+}
+
+/* Touch device optimizations for banners */
+@media (hover: none) and (pointer: coarse) {
+  /* Larger touch targets for drag handle */
+  .list-group-item span[style*="cursor:grab"] {
+    padding: 0.75rem;
+    margin: -0.75rem 0.5rem -0.75rem -0.5rem;
+  }
+  
+  /* Larger touch targets for action buttons */
+  .list-group-item .btn {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Drag and drop visual feedback for mobile */
+.list-group-item.ui-sortable-helper {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: rotate(2deg);
+}
+
+.list-group-item.ui-sortable-placeholder {
+  background: var(--surface-2);
+  border: 2px dashed var(--primary);
+  opacity: 0.7;
+  visibility: visible !important;
+}
+
+/* Loading state for AJAX operations */
+.banner-loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Empty state styling */
+.list-group-item.text-muted.text-center {
+  padding: 2rem 1rem;
+  font-style: italic;
+  background: var(--surface-2);
+}
+
+/* Print styles for banners */
+@media print {
+  .card-header .btn {
+    display: none;
+  }
+  
+  .list-group-item .ml-3 {
+    display: none;
+  }
+  
+  .list-group-item span[style*="cursor:grab"] {
+    display: none;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .list-group-item {
+    border: 2px solid #000;
+  }
+  
+  .list-group-item img {
+    border: 2px solid #000;
+  }
+}
+
+/* Reduced motion support for drag and drop */
+@media (prefers-reduced-motion: reduce) {
+  .list-group-item {
+    transition: none;
+  }
+  
+  .list-group-item.ui-sortable-helper {
+    transform: none;
+  }
+}
+
+/* =========================================
+   SETTINGS PAGE MOBILE RESPONSIVENESS
+========================================= */
+
+/* Mobile-first responsive adjustments for settings */
+@media (max-width: 768px) {
+  /* Card header adjustments */
+  .card-header.d-flex {
+    flex-direction: column;
+    gap: 0.75rem;
+    text-align: center;
+  }
+  
+  .card-header .mb-0 {
+    margin-bottom: 0 !important;
+  }
+  
+  .card-header .ml-auto {
+    margin-left: 0 !important;
+    margin-top: 0.5rem;
+  }
+  
+  /* Tabs navigation */
+  .nav-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+    padding-bottom: 1px; /* Prevent border cutoff */
+  }
+  
+  .nav-tabs .nav-item {
+    display: inline-block;
+    float: none;
+  }
+  
+  .nav-tabs .nav-link {
+    white-space: nowrap;
+    font-size: 0.85rem;
+    padding: 0.5rem 0.75rem;
+  }
+  
+  /* Tab content */
+  .tab-content {
+    padding-top: 1rem;
+  }
+  
+  /* Form groups */
+  .form-row {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  
+  .form-group.col-md-2,
+  .form-group.col-md-3,
+  .form-group.col-md-4,
+  .form-group.col-md-6 {
+    padding-left: 0;
+    padding-right: 0;
+    margin-bottom: 1rem;
+  }
+  
+  /* Form labels with helper text */
+  .form-group label .text-muted.small.d-block {
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+  }
+  
+  /* Helper text below inputs */
+  .small.text-muted.mt-1 {
+    font-size: 0.8rem;
+  }
+  
+  /* Alerts */
+  .alert {
+    font-size: 0.9rem;
+    padding: 0.75rem;
+  }
+  
+  /* Card footer */
+  .card-footer.d-flex {
+    padding: 1rem;
+  }
+  
+  .card-footer .btn {
+    width: 100%;
+  }
+}
+
+/* Extra small devices (phones, less than 576px) */
+@media (max-width: 575.98px) {
+  /* Card body padding */
+  .card-body {
+    padding: 0.75rem;
+  }
+  
+  /* Tabs */
+  .nav-tabs .nav-link {
+    font-size: 0.8rem;
+    padding: 0.4rem 0.6rem;
+  }
+  
+  /* Form inputs */
+  .form-control {
+    font-size: 0.9rem;
+  }
+  
+  /* Form labels */
+  .form-group label {
+    font-size: 0.9rem;
+  }
+  
+  /* Helper text */
+  .form-group label .text-muted.small.d-block {
+    font-size: 0.75rem;
+  }
+  
+  /* Number inputs */
+  input[type="number"] {
+    font-size: 0.9rem;
+  }
+  
+  /* Select dropdowns */
+  .form-control select {
+    font-size: 0.9rem;
+  }
+}
+
+/* Small devices (landscape phones, 576px to 767px) */
+@media (min-width: 576px) and (max-width: 767.98px) {
+  .form-group.col-md-2,
+  .form-group.col-md-3,
+  .form-group.col-md-4,
+  .form-group.col-md-6 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+  
+  .nav-tabs .nav-link {
+    font-size: 0.82rem;
+  }
+}
+
+/* Medium devices (tablets, 768px to 991px) */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .form-group.col-md-2 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+  
+  .form-group.col-md-3 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+  
+  .form-group.col-md-4 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+  
+  .form-group.col-md-6 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+  
+  .nav-tabs .nav-link {
+    font-size: 0.85rem;
+    padding: 0.6rem 0.8rem;
+  }
+}
+
+/* Large devices (desktops, 992px and up) - ensure proper layout */
+@media (min-width: 992px) {
+  .nav-tabs .nav-link {
+    font-size: 0.9rem;
+  }
+}
+
+/* Touch device optimizations for settings */
+@media (hover: none) and (pointer: coarse) {
+  /* Larger touch targets for tabs */
+  .nav-tabs .nav-link {
+    padding: 0.75rem 1rem;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  
+  /* Larger touch targets for form elements */
+  .form-control {
+    min-height: 44px;
+  }
+  
+  select.form-control {
+    padding: 0.75rem;
+  }
+  
+  /* Larger touch targets for buttons */
+  .card-footer .btn {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+}
+
+/* Settings specific form enhancements */
+.form-group {
+  position: relative;
+}
+
+/* File upload sections (commented out but future-proof) */
+@media (max-width: 768px) {
+  .d-flex.align-items-center {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 1rem;
+  }
+  
+  .d-flex.align-items-center .mr-3 {
+    margin-right: 0 !important;
+    margin-bottom: 0.5rem;
+  }
+  
+  .form-check {
+    margin-top: 0.5rem;
+  }
+}
+
+/* Focus states for better accessibility */
+.nav-tabs .nav-link:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.form-control:focus {
+  box-shadow: 0 0 0 0.2rem rgba(28, 121, 199, 0.25);
+}
+
+/* Loading states for form submissions */
+.form-loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Error states */
+.text-danger.small {
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+/* Print styles for settings */
+@media print {
+  .nav-tabs {
+    display: none;
+  }
+  
+  .tab-content .tab-pane {
+    display: block !important;
+    opacity: 1 !important;
+  }
+  
+  .card-footer {
+    display: none;
+  }
+  
+  .alert {
+    border: 1px solid #000 !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .nav-tabs .nav-link {
+    border: 2px solid #000;
+  }
+  
+  .nav-tabs .nav-link.active {
+    background: #000;
+    color: #fff;
+    border: 2px solid #000;
+  }
+  
+  .form-control {
+    border: 2px solid #000;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .nav-tabs .nav-link {
+    transition: none;
+  }
+  
+  .form-control {
+    transition: none;
+  }
+}
+
+/* Scrollbar styling for tab navigation (Webkit browsers) */
+.nav-tabs::-webkit-scrollbar {
+  height: 6px;
+}
+
+.nav-tabs::-webkit-scrollbar-track {
+  background: var(--surface-2);
+  border-radius: 3px;
+}
+
+.nav-tabs::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 3px;
+}
+
+.nav-tabs::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-600);
+}
+
+
+.chat-row {
+  display: flex;
+  margin-bottom: 12px;
+}
+
+.chat-left {
+  justify-content: flex-start;
+}
+
+.chat-right {
+  justify-content: flex-end;
+}
+
+.chat-bubble {
+  max-width: 70%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.05);
+}
+
+.chat-right .chat-bubble {
+  background: #e8f3ff;
+}
+
+.chat-meta {
+  font-size: 11px;
+  color: #6c757d;
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.chat-extra {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #0d6efd;
+}
+
+/* add/update by tanmay das 29-08-26: the "Proposed Move-in" chip in the application
+   Communication thread is .chat-extra.badge.badge-info. .badge-info (above) sets navy on a
+   light mint background, but .chat-extra's own blue is declared later at equal specificity
+   and won -- #0d6efd on #E6FAF6 is only 4.15:1, under WCAG AA's 4.5:1 for 13px text.
+   Scoped to .chat-extra.badge so a non-badge .chat-extra keeps the blue. */
+.chat-extra.badge {
+  color: var(--brand-navy);
+}
+
+.chat-body {
+  max-height: 420px;
+  overflow-y: auto;
+  background: #f8f9fb;
+
+  /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: #c1c7d0 transparent;
+}
+
+/* Chrome, Edge, Safari */
+.chat-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-body::-webkit-scrollbar-thumb {
+  background-color: #c1c7d0;
+  border-radius: 10px;
+}
+
+.chat-body::-webkit-scrollbar-thumb:hover {
+  background-color: #9aa1aa;
+}
+
+/* =========================================
+   Notification chat box — bottom-right, scrollable list
+   (add/update by tanmay das 29-08-26)
+========================================= */
+.notif-chatbox {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1090;
+  width: 340px;
+  max-width: calc(100vw - 40px);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+}
+.notif-chatbox.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.notif-chatbox__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--primary, #1c79c7);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.notif-chatbox__head-left { display: flex; align-items: center; min-width: 0; }
+.notif-chatbox__count {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .25);
+  font-size: 11px;
+  text-align: center;
+}
+.notif-chatbox__head-actions { display: flex; align-items: center; flex-shrink: 0; }
+.notif-chatbox__btn {
+  background: none;
+  border: none;
+  color: #fff;
+  opacity: .85;
+  font-size: 15px;
+  line-height: 1;
+  padding: 4px 6px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.notif-chatbox__btn:hover { opacity: 1; background: rgba(255, 255, 255, .18); }
+.notif-chatbox__btn:focus { outline: 2px solid rgba(255, 255, 255, .7); outline-offset: 1px; }
+
+/* The scrollable region -- this is what holds "multiple notifications" inside the box. */
+.notif-chatbox__body {
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #f7f8fa;
+}
+.notif-chatbox.is-collapsed .notif-chatbox__body { display: none; }
+.notif-chatbox__body::-webkit-scrollbar { width: 8px; }
+.notif-chatbox__body::-webkit-scrollbar-thumb { background: #cdd2d8; border-radius: 8px; }
+.notif-chatbox__body::-webkit-scrollbar-thumb:hover { background: #9aa1aa; }
+
+.notif-chatbox__item {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 10px 30px 10px 12px;
+  background: #fff;
+  border-bottom: 1px solid #eef0f3;
+}
+.notif-chatbox__item:last-child { border-bottom: none; }
+.notif-chatbox__item-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary, #1c79c7);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+.notif-chatbox__item-main { display: block; min-width: 0; color: inherit; text-decoration: none; }
+.notif-chatbox__item-main:hover { color: inherit; text-decoration: none; }
+.notif-chatbox__item-main:hover .notif-chatbox__item-title { text-decoration: underline; }
+.notif-chatbox__item-title { font-weight: 600; font-size: 13px; color: #111; margin-bottom: 1px; }
+.notif-chatbox__item-msg { font-size: 12.5px; color: #333; line-height: 1.35; }
+.notif-chatbox__item-time { font-size: 11px; color: #9aa0a6; margin-top: 3px; }
+.notif-chatbox__item-x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: none;
+  border: none;
+  font-size: 17px;
+  line-height: 1;
+  color: #b6bbc2;
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.notif-chatbox__item-x:hover { color: #444; background: #f1f3f5; }
+.notif-chatbox__item-x:disabled { opacity: .4; cursor: default; }
+
+@media (max-width: 575.98px) {
+  .notif-chatbox { left: 12px; right: 12px; width: auto; bottom: 12px; }
+  .notif-chatbox__body { max-height: 45vh; }
+}
+
+/* Bell launcher -- the only way back once the panel has been closed by hand.
+   (add/update by tanmay das 29-08-26) */
+.notif-launcher {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1090;
+  width: 52px;
+  height: 52px;
+  border: none;
+  border-radius: 50%;
+  background: var(--primary, #1c79c7);
+  color: #fff;
+  font-size: 19px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.notif-launcher.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.notif-launcher:hover { filter: brightness(1.08); }
+.notif-launcher:focus { outline: 2px solid var(--primary, #1c79c7); outline-offset: 2px; }
+.notif-launcher__count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: #dc3545;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+
+@media (max-width: 575.98px) {
+  .notif-launcher { right: 12px; bottom: 12px; }
+}
+
+/* =========================================
+   Info button (pulsing) — used to open "required info" modals
+   (add/update by tanmay das 23-07-26; moved here from landlord/properties/create.blade.php
+   so the tenant apply page can reuse it without duplicating the CSS)
+========================================= */
+.info-pulse-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #eef0ff;
+  color: #7480ff;
+  border: none;
+  flex-shrink: 0;
+}
+.info-pulse-btn i { font-size: 14px; }
+.info-pulse-btn:hover,
+.info-pulse-btn:focus {
+  background: #e0e4ff;
+  color: #5a68ff;
+  outline: none;
+}
+.info-pulse-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(116, 128, 255, .55);
+  animation: infoPulseRing 1.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes infoPulseRing {
+  0%   { box-shadow: 0 0 0 0 rgba(116, 128, 255, .55); }
+  70%  { box-shadow: 0 0 0 10px rgba(116, 128, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(116, 128, 255, 0); }
+}
+/* add/update by tanmay das 22-08-26: tenant dashboard - "Income Verification Requested"
+   card. The list keeps the height of two requests and scrolls past that, so a tenant with
+   several open requests can't stretch the dashboard column. The exact height is set by the
+   card's own script (it measures the second request), which is why there is no max-height
+   here - without JS the list simply grows as it did before. */
+.iv-request-list {
+    overflow-y: auto;
+}
+
+.iv-request-list.is-scrollable {
+    padding-right: .5rem;
+}
+
+.iv-request-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.iv-request-list::-webkit-scrollbar-thumb {
+    background: #ced4da;
+    border-radius: 3px;
+}
+
+.iv-request-list::-webkit-scrollbar-thumb:hover {
+    background: #adb5bd;
+}
+
+/* add/update by tanmay das 01-09-26
+   Navbar dropdown panels (.dropdown-menu-lg) are a fixed ~280px and are right-aligned to their
+   toggle. On a phone the toggles sit near the LEFT edge (the navbar collapses to hamburger +
+   icons), so right-aligning a 280px panel pushes it off-screen -- measured at left=-175 in a
+   375px viewport, with the first ~175px of every row unreadable.
+
+   Popper positions these inline (position:absolute + transform), so pinning them below the
+   header needs !important on both. Applies to the notification bell and the admin ticket
+   dropdown, which shares the same classes and had the same problem. */
+@media (max-width: 575.98px) {
+    .main-header .navbar-nav .dropdown-menu-lg {
+        position: fixed !important;
+        top: 3.5rem !important;     /* AdminLTE .main-header min-height */
+        left: 0.5rem !important;
+        right: 0.5rem !important;
+        transform: none !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        max-height: calc(100vh - 4.5rem);
+        overflow-y: auto;
+    }
+}
+
+/* add/update by tanmay das 26-09-26: Bootstrap 4 tooltips flickered on hover. The tip is
+   appended to <body> and sits at its static position (page bottom) for one frame before
+   Popper places it -- on a short page that frame adds a scrollbar, the layout shifts
+   15px and the trigger slides out from under the mouse. Anchoring it at 0,0 removes that
+   frame; pointer-events:none stops a tip that overlaps its trigger from stealing the hover
+   (Bootstrap 5 ships both of these by default). */
+.tooltip { top: 0; left: 0; pointer-events: none; }
+
+/* add/update by tanmay das 01-10-26 - property names shown in tables, lists, cards and headings */
+.property-name {
+    font-weight: 900 !important;
+}
+
+/* add/update by tanmay das 01-10-26 - light grey (muted) text is semi-bold everywhere; .font-weight-* utilities still win (they use !important) */
+.text-muted,
+.applicant-card .applicant-fact-label,
+.applicant-card .applicant-contact-note,
+.property-card-address {
+    font-weight: 600;
+    color: #000 !important; /* add/update by tanmay das 01-10-26 - was Bootstrap grey #6c757d; !important to beat Bootstrap's own .text-muted */
+}
+
+/* add/update by tanmay das 01-10-26 - application numbers (ASR-PA-...) in plain text / links: semi-bold like the muted labels */
+.application-no {
+    font-weight: 600;
+}
+
+/* add/update by tanmay das 06-10-26: the floating notifications panel (z-index 1090) sat above Bootstrap
+   modals (1050) and covered their bottom-right buttons. While any modal is open it goes under the backdrop. */
+body.modal-open .notif-chatbox { z-index: 1030; }
+
+/* add/update by tanmay das 07-10-26: cover image picker on landlord property create/edit */
+.preview-card.is-cover, .image-tile .card.is-cover { border: 2px solid #13806b; }
+.cover-flag { position: absolute; top: 6px; left: 6px; z-index: 2; background: #13806b; color: #fff;
+              font-size: .75rem; font-weight: 700; padding: .25rem .55rem; border-radius: .35rem; }
+.cover-pick-btn { border: 1px solid #13806b; color: #00695a; background: #fff; font-weight: 600; margin-bottom: .5rem; }
+.cover-pick-btn:hover, .cover-pick-btn:focus { background: #e6f4f1; color: #00695a; }
+.cover-pick-btn.is-cover { background: #13806b; color: #fff; }
+.cover-pick-btn:focus-visible { outline: 3px solid #13806b; outline-offset: 2px; }
+
+/* add/update by tanmay das 07-10-26: 60x60 cover thumbnail in the landlord/admin property tables.
+   The home icon sits underneath and shows when there is no image or it fails to load. */
+.property-thumb { position: relative; display: inline-flex; align-items: center; justify-content: center;
+                  width: 60px; height: 60px; flex: 0 0 60px; border-radius: .4rem; overflow: hidden;
+                  background: #e9ecef; color: #adb5bd; font-size: 1.4rem; vertical-align: middle; }
+.property-thumb img { position: absolute; inset: 0; width: 60px; height: 60px; object-fit: cover; z-index: 1; }
+
+/* add/update by tanmay das 07-10-26: admin property page cover-photo header (mirrors the tenant profile photo).
+   Own class: custom-style.css turns .d-flex.align-items-center into a column on phones. */
+.property-identity { display: flex; flex-direction: row; align-items: center; }
+.property-identity-photo { width: 60px; height: 60px; object-fit: cover; display: block; border-radius: .4rem; } /* 60x60 square, matches .property-thumb */
+.property-identity a:focus-visible { outline: 3px solid #13806b; outline-offset: 2px; border-radius: .4rem; }
+
+/* add/update by tanmay das 07-10-26: landlord dashboard "My Properties" row -- thumbnail + title side by side */
+.dash-property-row { display: flex; flex-direction: row; align-items: center; gap: .75rem; min-width: 0; }
+
+/* add/update by tanmay das 07-10-26: tab strips stay on ONE row at every width (public/admin/js/tab-scroller.js
+   wraps each .nav-tabs in .tab-scroller). Overflow scrolls sideways; arrow buttons show only while it overflows. */
+.tab-scroller { position: relative; display: flex; align-items: stretch; min-width: 0; }
+.tab-scroller > .nav-tabs { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+                            -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 1px; scroll-behavior: smooth; }
+.tab-scroller > .nav-tabs::-webkit-scrollbar { display: none; }
+.tab-scroller > .nav-tabs .nav-item { flex: 0 0 auto; }
+.tab-scroller > .nav-tabs .nav-link { white-space: nowrap; }
+.tab-scroller-arrow { display: none; flex: 0 0 34px; align-items: center; justify-content: center; padding: 0;
+                      border: 0; border-bottom: 1px solid #dee2e6; background: #fff; color: #00695a; cursor: pointer; }
+.tab-scroller.is-overflowing .tab-scroller-arrow { display: flex; }
+.tab-scroller-prev { box-shadow: 6px 0 8px -6px rgba(0,0,0,.25); }
+.tab-scroller-next { box-shadow: -6px 0 8px -6px rgba(0,0,0,.25); }
+.tab-scroller-arrow:hover:not(:disabled) { background: #e6f4f1; }
+.tab-scroller-arrow:focus-visible { outline: 3px solid #13806b; outline-offset: -3px; }
+.tab-scroller-arrow:disabled { color: #c3cad3; cursor: default; box-shadow: none; }
+
+/* add/update by tanmay das 07-10-26: tenant profile picture in admin/tenant-applications */
+.tenant-list-avatar { width: 48px; height: 48px; object-fit: cover; background: #e9ecef; display: block; }
+
+/* add/update by tanmay das 07-10-26: tenant My Profile header -- profile status + KYC status (+ action) in one wrapping row */
+.profile-status-group { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; }
+.profile-status-group .kyc-status-badge.badge-light { color: #1C2E4A; border: 1px solid #cdd5df; }
+.profile-status-group .badge-warning { color: #212529; }
+
+/* add/update by tanmay das 07-10-26: tenant's requested move-in date under "Final move-in date" in the Finalize modal */
+.requested-move-in { font-size: 14px; color: #1C2E4A; background: #f1f8f6; border: 1px solid #cfe9e3; border-radius: .4rem; padding: .4rem .6rem; }
+.requested-move-in .btn-link { color: #00695a; font-weight: 600; }
+
+/* add/update by tanmay das 19-10-26: admin panel tab strips -- each tab is its own rounded box; the selected
+   tab has a 2px green border, the others 1px grey. Inactive tabs get 1px more padding so a tab keeps its size
+   when it is selected.
+   add/update by tanmay das 04-12-26: now on every layouts.admin page (admin, landlord and tenant); was admin only. */
+.content-wrapper .nav-tabs { border-bottom: 0; }
+/* flex so every tab in a strip has the same height (bordered count badges are 2px taller) */
+.content-wrapper .nav-tabs .nav-item { display: flex; margin-right: .5rem; margin-bottom: .5rem; }
+.content-wrapper .nav-tabs .nav-link {
+  border: 1px solid #ced4da !important;
+  border-radius: .5rem !important;
+  padding: calc(.5rem + 1px) calc(1rem + 1px) !important;
+  margin-bottom: 0 !important;
+  display: flex;
+  align-items: center;
+}
+.content-wrapper .nav-tabs .nav-link.active {
+  border: 2px solid #1b8a4c !important;
+  padding: .5rem 1rem !important;
+}
+
+/* add/update by tanmay das 19-10-26: the tab-scroller arrows match the boxed tabs -- same grey
+   border, rounded corners and height as a tab (the .5rem bottom margin mirrors .nav-item's), no shadow */
+.content-wrapper .tab-scroller-arrow {
+  flex-basis: 40px;
+  border: 1px solid #ced4da;
+  border-radius: .5rem;
+  margin-bottom: calc(.5rem + 1px); /* + the scroller's 1px padding under the strip */
+  box-shadow: none;
+}
+.content-wrapper .tab-scroller-prev { margin-right: .5rem; }
+.content-wrapper .tab-scroller-next { margin-left: .5rem; }
+.content-wrapper .tab-scroller-arrow:hover:not(:disabled) { border-color: #1b8a4c; }
+.content-wrapper .tab-scroller-arrow:disabled { border-color: #e9ecef; }
+
+
+/* add/update by tanmay das 19-10-26: AdminLTE gives .card-header, .card-body and .card-footer a clearfix
+   ::after { display:block; content:"" }. On a flex container that pseudo-element becomes an extra flex item, so
+   "d-flex justify-content-between" splits the space three ways and the right-hand button lands in the middle
+   (e.g. "Raise New Ticket" on the tickets page). A clearfix does nothing in a flex container, so drop it there. */
+.card-header.d-flex::after,
+.card-body.d-flex::after,
+.card-footer.d-flex::after,
+.card-header[class*="d-md-flex"]::after,
+.card-header[class*="d-lg-flex"]::after { display: none; }
+/* AdminLTE's .card-tools carries margin-right:-.625rem for its float layout; in a flex header that pushes the
+   right-hand button 10px past the padding (landlord dashboard "My Properties", both "All Ratings Received" pages) */
+.card-header.d-flex > .card-tools { margin-right: 0; }
+
+/* add/update by tanmay das 27-10-26: heading over an address group's list (public/js/address-search-helpers.js) */
+.suggestion-group-head {
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1C2E4A;
+    background: #eef6ff;
+    border-bottom: 1px solid #dbe7f5;
+}
+
+/* add/update by tanmay das 27-10-26: modern date picker (public/admin/js/modern-datepicker.js) */
+input[type="date"] { cursor: pointer; }
+.mdp {
+    position: fixed;
+    z-index: 1100;               /* above Bootstrap modals (1050) and the notification panel (1090) */
+    display: none;
+    width: 296px;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #dfe3ea;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(28, 46, 74, .18);
+    font-size: 14px;
+    color: #1C2E4A;
+}
+.mdp.is-open { display: block; }
+.mdp-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.mdp-head select {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 34px;
+    padding: 0 6px;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    background: #fff;
+    color: #1C2E4A;
+    font-weight: 600;
+    font-size: 14px;
+}
+.mdp-head .mdp-year { flex: 0 0 84px; }
+.mdp-nav {
+    flex: 0 0 32px;
+    height: 34px;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    background: #fff;
+    color: #1C2E4A;
+    font-size: 20px;
+    line-height: 1;
+}
+.mdp-nav:hover:not(:disabled) { border-color: #00695a; color: #00695a; }
+.mdp-nav:disabled { opacity: .35; cursor: not-allowed; }
+.mdp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.mdp-dow { text-align: center; font-size: 12px; font-weight: 700; color: #475569; padding: 4px 0; }
+.mdp-day {
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #1C2E4A;
+    font-size: 14px;
+}
+.mdp-day:hover:not(:disabled) { background: #e8f5f2; }
+.mdp-day.is-today { box-shadow: inset 0 0 0 1px #00695a; font-weight: 700; }
+.mdp-day.is-selected { background: #00695a; color: #fff; font-weight: 700; }
+.mdp-day:disabled { color: #b8c0cc; cursor: not-allowed; text-decoration: line-through; }
+.mdp-head select:focus-visible, .mdp-nav:focus-visible, .mdp-day:focus-visible, .mdp-link:focus-visible {
+    outline: 2px solid #00CEA8;
+    outline-offset: 1px;
+}
+.mdp-foot { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid #eef1f5; }
+.mdp-link { border: 0; background: none; padding: 4px 6px; color: #00695a; font-weight: 600; font-size: 13px; border-radius: 6px; }
+.mdp-link:hover { background: #e8f5f2; }
+.mdp-close { color: #475569; }
+@media (max-width: 360px) { .mdp { width: calc(100vw - 16px); } }
+.mdp-link:disabled { color: #b8c0cc; cursor: not-allowed; background: none; }
+
+/* ==========================================================================
+   add/update by tanmay das 27-10-26: button colours, site-wide
+   Primary actions (Save, Submit, Update, Approve, Accept, Generate, Send, Upload) -> theme navy.
+   Secondary actions (Close, Back, Cancel) -> #d6d6d4 with navy text.
+   Destructive buttons (.btn-danger: Reject / Delete) keep their red.
+   Kept at the end of the file so it wins over the earlier teal rules.
+   ========================================================================== */
+:root {
+  --btn-primary-bg: var(--brand-navy);          /* #1C2E4A, white text ~14:1 */
+  --btn-primary-bg-hover: var(--brand-navy-light);
+  --btn-secondary-bg: #d6d6d4;                  /* navy text ~9:1 */
+  --btn-secondary-bg-hover: #c6c6c3;
+}
+
+.btn-primary, .btn-success,
+.btn-primary:not(:disabled):not(.disabled):active, .btn-success:not(:disabled):not(.disabled):active,
+.btn-primary:not(:disabled):not(.disabled).active, .btn-success:not(:disabled):not(.disabled).active {
+  background: var(--btn-primary-bg) !important;
+  border: 1px solid var(--btn-primary-bg) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(28, 46, 74, .22) !important;
+}
+.btn-primary:hover, .btn-success:hover,
+.btn-primary:focus, .btn-success:focus {
+  background: var(--btn-primary-bg-hover) !important;
+  border-color: var(--btn-primary-bg-hover) !important;
+  color: #ffffff !important;
+}
+
+.btn-secondary, .btn-light, .btn-default, .btn-outline-secondary,
+.btn-secondary:not(:disabled):not(.disabled):active, .btn-light:not(:disabled):not(.disabled):active,
+.btn-default:not(:disabled):not(.disabled):active, .btn-outline-secondary:not(:disabled):not(.disabled):active {
+  background: var(--btn-secondary-bg) !important;
+  border: 1px solid var(--btn-secondary-bg) !important;
+  color: var(--brand-navy) !important;
+  box-shadow: none !important;
+}
+.btn-secondary:hover, .btn-light:hover, .btn-default:hover, .btn-outline-secondary:hover,
+.btn-secondary:focus, .btn-light:focus, .btn-default:focus, .btn-outline-secondary:focus {
+  background: var(--btn-secondary-bg-hover) !important;
+  border-color: var(--btn-secondary-bg-hover) !important;
+  color: var(--brand-navy) !important;
+}
+
+/* outline "view / open" buttons: keep the outline, fill navy on hover like the primary */
+.btn-outline-primary:hover, .btn-outline-primary:focus { background: var(--btn-primary-bg); border-color: var(--btn-primary-bg); color: #ffffff; }
+
+.btn-primary:focus-visible, .btn-success:focus-visible,
+.btn-secondary:focus-visible, .btn-light:focus-visible, .btn-default:focus-visible, .btn-outline-secondary:focus-visible {
+  outline: 2px solid var(--brand-teal);
+  outline-offset: 2px;
+}
+
+/* SweetAlert2 popups: same pairing. A popup that sets its own confirm colour (e.g. red "Yes, delete")
+   carries it as an inline style, and is left alone. */
+.swal2-popup .swal2-styled.swal2-confirm:not([style*="background-color"]) {
+  background-color: var(--btn-primary-bg) !important;
+  color: #ffffff !important;
+}
+.swal2-popup .swal2-styled.swal2-cancel:not([style*="background-color"]) {
+  background-color: var(--btn-secondary-bg) !important;
+  color: var(--brand-navy) !important;
+}
+
+/* add/update by tanmay das 01-11-26: a long user name in the top bar pushed the page ~6px wider than a 375px phone */
+@media (max-width: 575.98px) {
+  .user-dropdown .nav-user-name {
+    display: inline-block;
+    max-width: 44vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+}
+
+/* add/update by tanmay das 05-11-26: a logo ad's preview, same card as the homepage strip (admin/ads form + list) */
+.ad-logo-box { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 196px; height: 84px; max-width: 100%;
+               padding: 14px 20px; background: #fff; border: 1px solid #e4e8ee; border-radius: 10px; }
+.ad-logo-box img { display: block; width: 100%; height: 100%; object-fit: contain; } /* add/update by tanmay das 06-11-26: own colours, as on the homepage */
+.ad-logo-box img.d-none { display: none; }
+
+/* add/update by tanmay das 05-11-26: My Rating in the landlord's profile dropdown */
+.nav-rating-item { white-space: normal; min-width: 240px; }
+.nav-rating-title { font-weight: 600; }
+.nav-rating-value { margin-top: 4px; white-space: nowrap; }
+
+/* add/update by tanmay das 05-11-26: tenant dashboard, the right column's first card lines up with the left column */
+@media (min-width: 992px) { #tenantSideCol > .card:first-of-type { margin-top: 0 !important; } }
+
+/* add/update by tanmay das 05-11-26: landlord dashboard heading + Create New Property */
+.landlord-dash-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 1rem; }
+.landlord-dash-title { margin: 0; font-size: 1.5rem; font-weight: 600; color: #1C2E4A; }
+
+/* add/update by tanmay das 06-11-26: landlord dashboard boxes (AdminLTE small-box, as on the admin dashboard) */
+.landlord-dash-card, .landlord-dash-card:hover { text-decoration: none; }
+.landlord-dash-card .small-box { transition: transform .15s ease, box-shadow .15s ease; }
+.landlord-dash-card:hover .small-box, .landlord-dash-card:focus-visible .small-box { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(28, 46, 74, .15); }
+.landlord-dash-card:focus-visible { outline: none; }
+.landlord-dash-card:focus-visible .small-box { outline: 3px solid #1C2E4A; outline-offset: 2px; }
+.landlord-dash-card .small-box .inner p { font-size: 1rem; font-weight: 600; }
+.landlord-dash-card-sub { display: block; opacity: .85; }
+.landlord-dash-card .stat-pill-alert { display: inline-block; background: #c62828; color: #fff; border-radius: .4rem; padding: 0 .5rem; line-height: 1.2; }
+@media (prefers-reduced-motion: reduce) { .landlord-dash-card .small-box { transition: none; } .landlord-dash-card:hover .small-box { transform: none; } }
+
+/* add/update by tanmay das 06-11-26: View Agreement / View Property Tax look the same everywhere, including inside an alert (AdminLTE turns alert links white) */
+.doc-view-btn, .alert .doc-view-btn { color: #1C2E4A; background: #fff; border-color: #00CEA8; text-decoration: none; white-space: nowrap; }
+.doc-view-btn:hover, .doc-view-btn:focus, .alert .doc-view-btn:hover, .alert .doc-view-btn:focus { color: #fff; background: #1C2E4A; border-color: #1C2E4A; text-decoration: none; }
+
+/* add/update by tanmay das 06-11-26: Coming Soon badge (applicants cards and their popups) */
+.badge-coming-soon { background: #fff4e0; color: #8a4b00; border: 1px solid #f5c26b; font-weight: 600; }
+
+/* add/update by tanmay das 06-11-26: landlord dashboard, Current Tenant slider */
+.tenant-slider { padding: 1rem 2.75rem 2rem; }
+.tenant-slide { display: flex; flex-direction: row; align-items: center; gap: 1rem; text-align: left; color: #1C2E4A; text-decoration: none; border-radius: .5rem; padding: .25rem; }
+/* add/update by tanmay das 06-11-26: photo left, details right (was stacked and centred) */
+.tenant-slide-body { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; min-width: 0; }
+.tenant-slide-body > span { max-width: 100%; overflow-wrap: anywhere; }
+.tenant-slide-photo { flex: 0 0 auto; }
+.tenant-slide:hover, .tenant-slide:focus { color: #1C2E4A; text-decoration: none; }
+.tenant-slide:focus-visible { outline: 3px solid #1C2E4A; outline-offset: 2px; }
+.tenant-slide-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid #d1fae5; background: #f1f5f9; }
+.tenant-slide-name { font-size: 1.05rem; font-weight: 700; line-height: 1.2; }
+.tenant-slide-id { font-size: .75rem; }
+.tenant-slide-meta { font-size: .85rem; color: #475569; }
+.tenant-slide-link { font-size: .85rem; font-weight: 600; color: #00695a; margin-top: .1rem; }
+.tenant-slide:hover .tenant-slide-link { text-decoration: underline; }
+.tenant-slider .carousel-control-prev, .tenant-slider .carousel-control-next { width: 2.5rem; opacity: 1; }
+.tenant-slider-arrow { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #1C2E4A; color: #fff; font-size: .8rem; }
+.tenant-slider .carousel-indicators { bottom: .5rem; margin-bottom: 0; }
+.tenant-slider .carousel-indicators li { width: 8px; height: 8px; border-radius: 50%; border: 0; background-color: #1C2E4A; opacity: .3; }
+.tenant-slider .carousel-indicators .active { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .tenant-slider .carousel-item { transition: none; } }

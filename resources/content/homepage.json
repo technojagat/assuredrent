@@ -1,0 +1,241 @@
+{
+    "site": {
+        "page_title": "Assured Rent | Premium Rental Management",
+        "name": "Assured Rent"
+    },
+    "header": {
+        "home_aria_label": "Go to home",
+        "toggle_aria_label": "Toggle navigation",
+        "login_label": "Login / Register",
+        "nav": {
+            "home": "Home",
+            "about": "About Us",
+            "how": "How It Works",
+            "properties": "Properties",
+            "faq": "FAQ",
+            "contact": "Contact Us"
+        }
+    },
+    "hero": {
+        "title_before": "Verify. Connect. Rent ",
+        "title_highlight": "with Confidence.",
+        "title_after": "",
+        "tagline": "Simplify Renting. Secure Your Property. Build Confidence.",
+        "subtitle": "AssuredRent.com helps landlords and tenants make smarter rental decisions through trusted tenant and landlord verification, income and identity checks, rental history insights, and secure rental management solutions.",
+        "primary_button": "Explore Features",
+        "secondary_button": "Contact Expert",
+        "stats": [
+            {
+                "value": "5000+",
+                "label": "Properties Managed"
+            },
+            {
+                "value": "100%",
+                "label": "Rent Assurance"
+            }
+        ],
+        "slider": {
+            "visit_badge": "Visit website",
+            "visit_prefix": "Visit",
+            "visit_fallback": "website",
+            "link_aria_suffix": "visit website (opens in a new tab)",
+            "fallback_slides": [
+                {
+                    "image_alt": "Premium Property",
+                    "title": "Premium Apartments",
+                    "description": "City Center Locations"
+                },
+                {
+                    "image_alt": "Assured Rent",
+                    "title": "Assured Returns",
+                    "description": "100% Verified Tenants"
+                },
+                {
+                    "image_alt": "Modern Interiors",
+                    "title": "Modern Interiors",
+                    "description": "Fully Furnished Options"
+                }
+            ]
+        }
+    },
+    "logo_strip": {
+        "aria_label": "Our partners and sponsors",
+        "fallback_name": "Partner",
+        "link_aria_suffix": "visit website (opens in a new tab)"
+    },
+    "about": {
+        "image_alt": "About Assured Rent",
+        "badge_value": "10+",
+        "badge_label": "Years of Trust",
+        "eyebrow": "About Us",
+        "title": "Rent with Confidence. Manage with Peace of Mind.",
+        "intro": "A single platform designed to bring transparency, confidence, and security to every rental relationship.",
+        "text": "Whether you're a landlord looking for reliable tenants or a tenant searching for a trustworthy landlord, AssuredRent makes rental verification simpler, safer, and more transparent.",
+        "features": [
+            {
+                "title": "Verified Listings",
+                "text": "Rigorous background checks for ultimate peace of mind."
+            },
+            {
+                "title": "Assured Rent",
+                "text": "Reliable, timely deposits every month."
+            },
+            {
+                "title": "24/7 Support",
+                "text": "Dedicated relationship managers at your service."
+            },
+            {
+                "title": "Maintenance",
+                "text": "On-demand property maintenance and quick repairs."
+            }
+        ]
+    },
+    "how": {
+        "title": "How It Works",
+        "subtitle": "A transparent, hassle-free process to maximize your rental yields.",
+        "steps": [
+            {
+                "title": "1. List Your Property",
+                "text": "Create a comprehensive listing with high-quality photos, rent details, and amenities in just a few clicks.",
+                "points": [
+                    "Dedicated account manager",
+                    "Professional photography",
+                    "Optimized property listing"
+                ]
+            },
+            {
+                "title": "2. Tenant Verification",
+                "text": "We rigorously screen all applications for identity, background, financial stability, and employment.",
+                "points": [
+                    "100% Background checks",
+                    "Employment verification",
+                    "Past landlord references"
+                ]
+            },
+            {
+                "title": "3. Assured Income",
+                "text": "Enjoy timely payments every month, complete with transparent financial statements and reports.",
+                "points": [
+                    "Dependable on-time rent",
+                    "Automated rent collection",
+                    "Transparent financial ledger"
+                ]
+            }
+        ]
+    },
+    "properties": {
+        "title": "Latest Properties",
+        "subtitle": "Recently listed homes from verified landlords on AssuredRent.",
+        "labels": {
+            "view_aria_prefix": "View",
+            "available": "Available",
+            "view_property": "View Property",
+            "id": "ID",
+            "currency": "$",
+            "bedrooms": "bd",
+            "washrooms": "ba",
+            "pets": "Pets Ok",
+            "parking": "Parking"
+        }
+    },
+    "why": {
+        "image_alt": "Detailed Insights",
+        "eyebrow": "Why Choose Us",
+        "title": "A seamless ecosystem for owners and tenants",
+        "text": "We bridge the gap between reliable tenants and premium properties. With our advanced platform, you get real-time insights, automated rent collection, and legal assistance all in one place.",
+        "points": [
+            "Zero hidden charges or surprise fees.",
+            "Comprehensive legal agreement drafting.",
+            "Dedicated app dashboard for tracking."
+        ],
+        "button": "Learn More"
+    },
+    "faq": {
+        "title": "Frequently Asked Questions",
+        "subtitle": "Quick answers to your most pressing queries.",
+        "items": [
+            {
+                "question": "How do I list my property?",
+                "answer": "Simply register an account, navigate to the dashboard, and add your property details along with high-resolution photos. Your listing will go live within minutes after a quick review."
+            },
+            {
+                "question": "Is there any listing fee?",
+                "answer": "Listing your property is completely free. We only charge a nominal success fee once a verified tenant is finalized and the rental agreement is signed."
+            },
+            {
+                "question": "Are tenants thoroughly verified?",
+                "answer": "Yes, absolutely. We perform strict identity, background, and employment checks on every applicant before they are approved, ensuring maximum security for property owners."
+            }
+        ]
+    },
+    "contact": {
+        "title": "Get In Touch",
+        "subtitle": "We’re here to answer any questions you might have.",
+        "email_card": {
+            "image_alt": "Email",
+            "title": "Email Us",
+            "email": "contactus@assuredrent.com"
+        },
+        "whatsapp_card": {
+            "image_alt": "Phone",
+            "title": "WhatsApp Us",
+            "no_number_text": "Message us on WhatsApp"
+        },
+        "message_card": {
+            "image_alt": "Location",
+            "title": "Let’s start a conversation.",
+            "text": "Have a question or an idea? We’d love to hear from you"
+        },
+        "form": {
+            "title": "Send us a message",
+            "name_label": "Full Name",
+            "name_placeholder": "John Doe",
+            "email_label": "Email",
+            "email_placeholder": "you@example.com",
+            "mobile_label": "Mobile No.",
+            "mobile_placeholder": "999-999-9999",
+            "mobile_title": "Use format 999-999-9999",
+            "mobile_invalid": "Please enter a 10-digit mobile number in the format 999-999-9999.",
+            "message_label": "Message",
+            "message_placeholder": "How can we help you?",
+            "submit_label": "Send Message"
+        }
+    },
+    "footer": {
+        "about_text": "Providing stress-free property management and verified rental solutions since 2013. Your peace of mind is our highest priority.",
+        "quick_links_title": "Quick Links",
+        "quick_links": {
+            "home": "Home",
+            "about": "About Us",
+            "how": "How It Works",
+            "properties": "Properties",
+            "faq": "FAQs"
+        },
+        "legal_title": "Legal Information",
+        "privacy": {
+            "label": "Privacy Policy",
+            "title": "Privacy Policy",
+            "text": "Dummy privacy policy for demonstration purposes only."
+        },
+        "terms": {
+            "label": "Terms & Conditions",
+            "title": "Terms & Conditions",
+            "text": "Dummy terms for demonstration purposes only. Replace with your legal copy."
+        },
+        "cookie_label": "Cookie Policy",
+        "social_title": "Follow Us",
+        "social_text": "Stay connected with us on social media.",
+        "social_labels": {
+            "facebook": "Facebook",
+            "twitter-x": "Twitter",
+            "linkedin": "LinkedIn",
+            "instagram": "Instagram",
+            "youtube": "YouTube"
+        },
+        "copyright": "© {year} AssuredRent.com. All rights reserved.",
+        "modal_close_aria_label": "Close"
+    },
+    "floating": {
+        "whatsapp_aria_label": "Chat on WhatsApp"
+    }
+}
