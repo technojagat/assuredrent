@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev, prod]
+  pull_request:
+    branches: [dev, prod]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: testing
+      APP_TIMEZONE: America/Toronto
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_sqlite
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Configure test environment
+        run: cp .env.example .env
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Generate application key
+        run: php artisan key:generate
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Validate Composer metadata
+        run: composer validate --no-check-publish
+
+      - name: Check PHP syntax
+        run: find app bootstrap config database resources routes tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+
+  deploy:
+    name: Deploy to Hostinger
+    needs: test
+    if: github.event_name == 'push' && (github.ref_name == 'dev' || github.ref_name == 'prod')
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name }}
+    timeout-minutes: 10
+    concurrency:
+      group: assuredrent-${{ github.ref_name }}-hostinger
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare and deploy changed files
+        shell: bash
+        env:
+          HOSTINGER_DEPLOY_ENABLED: ${{ vars.HOSTINGER_DEPLOY_ENABLED }}
+          HOSTINGER_DESTINATION: ${{ secrets.HOSTINGER_DESTINATION }}
+          HOSTINGER_DEPLOY_KEY: ${{ secrets.HOSTINGER_DEPLOY_KEY }}
+          HOSTINGER_KNOWN_HOSTS: ${{ vars.HOSTINGER_KNOWN_HOSTS }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$HOSTINGER_DEPLOY_ENABLED" != "true" ]]; then
+            echo "Hostinger deployment is disabled until cutover."
+            exit 0
+          fi
+          : "${HOSTINGER_DESTINATION:?Missing Hostinger destination}"
+          : "${HOSTINGER_DEPLOY_KEY:?Missing deployment key}"
+          : "${HOSTINGER_KNOWN_HOSTS:?Missing verified SSH host key}"
+          umask 077
+          deploy_tmp=$(mktemp -d)
+          trap 'rm -rf "$deploy_tmp"' EXIT
+          printf '%s\n' "$HOSTINGER_DEPLOY_KEY" > "$deploy_tmp/key"
+          printf '%s\n' "$HOSTINGER_KNOWN_HOSTS" > "$deploy_tmp/known_hosts"
+          ssh_args=(-o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+                    -o "UserKnownHostsFile=$deploy_tmp/known_hosts"
+                    -i "$deploy_tmp/key" -p 65002)
+          destination="$HOSTINGER_DESTINATION"
+          previous=$(ssh "${ssh_args[@]}" "$destination" status)
+          python3 .github/hostinger_deploy.py build "$previous" "$RELEASE_SHA" "$deploy_tmp/deploy.zip"
+          ssh "${ssh_args[@]}" "$destination" check < "$deploy_tmp/deploy.zip"
+          ssh "${ssh_args[@]}" "$destination" apply < "$deploy_tmp/deploy.zip"
