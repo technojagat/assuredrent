@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CanadaTaxRate;
+use App\Support\AdminAccess; // add/update by tanmay das 12-12-26
 use App\Support\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -18,6 +19,12 @@ class SettingsController extends Controller
         'CRC_ENHANCED_AMOUNT_CENTS',
         'CRC_BASIC_CREDIBLED_COST_CENTS',
         'CRC_ENHANCED_CREDIBLED_COST_CENTS',
+    ];
+
+    // add/update by tanmay das 12-12-26: Credibled secrets (encrypted, see Settings::secretKeys()), each with a "clear" checkbox
+    private const CREDIBLED_SECRET_KEYS = [
+        'CREDIBLED_API_KEY',
+        'CREDIBLED_WEBHOOK_SECRET',
     ];
 
     public function edit()
@@ -59,6 +66,9 @@ class SettingsController extends Controller
             // add/update by tanmay das 11-12-26: Canadian Criminal Record Check -- AssuredRent prices (charged to the
             // landlord) and the Credibled cost (internal, records only). Cents stored, dollars shown.
             'crcFees' => collect(self::CRC_FEE_KEYS)->mapWithKeys(fn ($k) => [$k => number_format(((int) $v($k, 0)) / 100, 2, '.', '')])->all(),
+
+            // add/update by tanmay das 12-12-26: Credibled credentials, only for roles with their own permission
+            ...$this->credibledViewData(),
 
             // Tax & Invoice
             'HST_RATE'            => (float) $v('HST_RATE', 0.13),
@@ -285,6 +295,84 @@ class SettingsController extends Controller
             return redirect()->route('admin.settings.edit', ['tab' => 'branding'])->with('success', 'Settings updated.');
         }
         return back()->with('success', 'Settings updated.');
+    }
+
+    /**
+     * add/update by tanmay das 12-12-26: Credibled API credentials (Credibled API tab). Its own route
+     * (admin.settings.credibled.update) so it is its own permission on the role editor; update() never touches these keys.
+     *
+     * A blank secret field keeps the saved value (the page never shows it); the "clear" checkbox removes it so the .env
+     * value is used again. Blank environment / base URL are saved as blank, which also means "use .env"
+     * (see Settings::credibledConfig()).
+     */
+    public function updateCredibled(Request $request)
+    {
+        $data = $request->validate([
+            'CREDIBLED_ENV'                  => ['nullable', 'in:sandbox,production'],
+            'CREDIBLED_BASE_URL'             => ['nullable', 'url', 'max:255'],
+            'CREDIBLED_API_KEY'              => ['nullable', 'string', 'max:255'],
+            'CREDIBLED_WEBHOOK_SECRET'       => ['nullable', 'string', 'max:255'],
+            'clear_CREDIBLED_API_KEY'        => ['nullable', 'boolean'],
+            'clear_CREDIBLED_WEBHOOK_SECRET' => ['nullable', 'boolean'],
+        ], [], [
+            'CREDIBLED_ENV'            => 'Environment',
+            'CREDIBLED_BASE_URL'       => 'API Base URL',
+            'CREDIBLED_API_KEY'        => 'API Key',
+            'CREDIBLED_WEBHOOK_SECRET' => 'Webhook Secret',
+        ]);
+
+        $toSave = [
+            'CREDIBLED_ENV'      => (string) ($data['CREDIBLED_ENV'] ?? ''),
+            'CREDIBLED_BASE_URL' => trim((string) ($data['CREDIBLED_BASE_URL'] ?? '')),
+        ];
+        foreach (self::CREDIBLED_SECRET_KEYS as $secretKey) {
+            $typed = trim((string) ($data[$secretKey] ?? ''));
+            if (!empty($data['clear_' . $secretKey])) {
+                $toSave[$secretKey] = null;
+            } elseif ($typed !== '') {
+                $toSave[$secretKey] = $typed;
+            }
+        }
+
+        Settings::put($toSave);
+
+        // runtime config for the rest of this request, .env as fallback (same as AppServiceProvider::boot())
+        config(Settings::credibledConfig([
+            'env'            => env('CREDIBLED_ENV', 'sandbox'),
+            'base_url'       => env('CREDIBLED_BASE_URL', 'https://api.credibled.com/api/external/v1/'),
+            'api_key'        => env('CREDIBLED_API_KEY'),
+            'webhook_secret' => env('CREDIBLED_WEBHOOK_SECRET'),
+        ]));
+
+        try {
+            \Artisan::call('optimize:clear');
+        } catch (\Throwable $e) {
+            // ignore – not fatal
+        }
+
+        return redirect()->route('admin.settings.edit', ['tab' => 'credibled'])->with('success', 'Credibled settings updated.');
+    }
+
+    /**
+     * add/update by tanmay das 12-12-26: values for the Credibled API tab -- empty unless the user has its permission.
+     * Only values saved in settings are shown (blank = the .env value is used); the secrets are never sent to the page,
+     * only whether one is saved.
+     */
+    private function credibledViewData(): array
+    {
+        if (!AdminAccess::can('admin.settings.credibled.update')) {
+            return ['canCredibled' => false];
+        }
+
+        return [
+            'canCredibled'           => true,
+            'CREDIBLED_ENV'          => (string) Settings::get('CREDIBLED_ENV', ''),
+            'CREDIBLED_BASE_URL'     => (string) Settings::get('CREDIBLED_BASE_URL', ''),
+            'credibledActiveEnv'     => config('services.credibled.env'),
+            'credibledActiveBaseUrl' => config('services.credibled.base_url'),
+            'credibledSecretSaved'   => collect(self::CREDIBLED_SECRET_KEYS)
+                ->mapWithKeys(fn ($k) => [$k => trim((string) Settings::get($k, '')) !== ''])->all(),
+        ];
     }
 
     public function sendTestEmail(Request $request)

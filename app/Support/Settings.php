@@ -197,6 +197,28 @@ class Settings
             'CANLII_KEY',
             'STRIPE_PUBLIC_KEY','STRIPE_SECRET_KEY','STRIPE_WEBHOOK_SECRET',
             'MAIL_PASSWORD','MAIL_USERNAME',
+            // add/update by tanmay das 12-12-26: Credibled (criminal record check) secrets, stored encrypted
+            'CREDIBLED_API_KEY','CREDIBLED_WEBHOOK_SECRET',
+        ];
+    }
+
+    /**
+     * add/update by tanmay das 12-12-26: Credibled credentials set on admin/settings -> Payments (Stripe), keyed by
+     * their services.credibled.* config name. A blank / missing setting falls back to $fallback (the .env value from
+     * config/services.php), so .env keeps working on any server where the admin has not saved a value.
+     */
+    public static function credibledConfig(array $fallback): array {
+        $pick = fn (string $key, string $name) => trim((string) self::get($key, '')) !== ''
+            ? trim((string) self::get($key))
+            : ($fallback[$name] ?? null);
+
+        $env = $pick('CREDIBLED_ENV', 'env');
+
+        return [
+            'services.credibled.env'            => in_array($env, ['sandbox', 'production'], true) ? $env : 'sandbox',
+            'services.credibled.base_url'       => $pick('CREDIBLED_BASE_URL', 'base_url'),
+            'services.credibled.api_key'        => $pick('CREDIBLED_API_KEY', 'api_key'),
+            'services.credibled.webhook_secret' => $pick('CREDIBLED_WEBHOOK_SECRET', 'webhook_secret'),
         ];
     }
 }

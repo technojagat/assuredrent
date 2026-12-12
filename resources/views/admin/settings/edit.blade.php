@@ -89,6 +89,10 @@
           <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-canlii" role="tab">CANLII</a></li>
           <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-mail" role="tab">Email (SMTP)</a></li>
           <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-stripe" role="tab">Payments (Stripe)</a></li>
+          {{-- add/update by tanmay das 12-12-26: own permission (admin.settings.credibled.update), see AdminAccess::MENUS --}}
+          @if($canCredibled)
+          <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-credibled" role="tab">Credibled API</a></li>
+          @endif
           <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-tax" role="tab">Invoice Text</a></li>
           <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-tax-rates" role="tab">Tax Rates</a></li>
           <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-db" role="tab">Backup/Restore Database</a></li>
@@ -336,6 +340,82 @@
             @endforeach
           </div>
         </div>
+
+        {{-- add/update by tanmay das 12-12-26: Credibled API credentials, only for roles with admin.settings.credibled.update.
+             Saved in the settings table (secrets encrypted); anything left blank falls back to the CREDIBLED_* values in .env.
+             This tab sits inside the page's outer settings <form>, so its fields belong to #credibledSettingsForm (rendered
+             after the outer form) via the form="" attribute and are never posted with the main "Save Settings". --}}
+        @if($canCredibled)
+        <div class="tab-pane fade" id="tab-credibled" role="tabpanel">
+          <h6 class="mb-1 font-weight-bold">Credibled (Criminal Record Check)</h6>
+          <p class="text-muted small mb-2">
+            API credentials for Credibled. Leave a field blank to use the value from the server's .env file.
+            Currently in use: <strong>{{ $credibledActiveEnv ?: 'sandbox' }}</strong>
+            @if($credibledActiveBaseUrl) &middot; <code>{{ $credibledActiveBaseUrl }}</code>@endif
+          </p>
+          <div class="form-row">
+            <div class="form-group col-md-3">
+              <label for="CREDIBLED_ENV">
+                Environment
+                <span class="text-muted small d-block">Sandbox keys start with sb_</span>
+              </label>
+              <select id="CREDIBLED_ENV" name="CREDIBLED_ENV" class="form-control" form="credibledSettingsForm">
+                <option value="" @selected(old('CREDIBLED_ENV', $CREDIBLED_ENV) === '')>Use .env value</option>
+                <option value="sandbox" @selected(old('CREDIBLED_ENV', $CREDIBLED_ENV) === 'sandbox')>Sandbox</option>
+                <option value="production" @selected(old('CREDIBLED_ENV', $CREDIBLED_ENV) === 'production')>Production</option>
+              </select>
+              @error('CREDIBLED_ENV')<div class="text-danger small">{{ $message }}</div>@enderror
+            </div>
+            <div class="form-group col-md-9">
+              <label for="CREDIBLED_BASE_URL">
+                API Base URL
+                <span class="text-muted small d-block">Leave blank to use the .env value.</span>
+              </label>
+              <input id="CREDIBLED_BASE_URL" name="CREDIBLED_BASE_URL" type="url" class="form-control" form="credibledSettingsForm"
+                     placeholder="https://api.credibled.com/api/external/v1/"
+                     value="{{ old('CREDIBLED_BASE_URL', $CREDIBLED_BASE_URL) }}">
+              @error('CREDIBLED_BASE_URL')<div class="text-danger small">{{ $message }}</div>@enderror
+            </div>
+          </div>
+          @php
+            $credibledSecretFields = [
+              'CREDIBLED_API_KEY'        => ['API Key', 'sb_... (sandbox) or live key'],
+              'CREDIBLED_WEBHOOK_SECRET' => ['Webhook Secret', 'Webhook signing secret'],
+            ];
+          @endphp
+          <div class="form-row">
+            @foreach($credibledSecretFields as $credKey => [$credLabel, $credPlaceholder])
+            <div class="form-group col-md-6">
+              <label for="{{ $credKey }}">
+                {{ $credLabel }}
+                <span class="text-muted small d-block">
+                  @if(!empty($credibledSecretSaved[$credKey]))
+                    A value is saved. Leave blank to keep it.
+                  @else
+                    Not saved here, the .env value is used.
+                  @endif
+                </span>
+              </label>
+              <input id="{{ $credKey }}" name="{{ $credKey }}" type="password" class="form-control" form="credibledSettingsForm"
+                     autocomplete="new-password" placeholder="{{ !empty($credibledSecretSaved[$credKey]) ? '••••••••' : $credPlaceholder }}"
+                     value="">
+              @error($credKey)<div class="text-danger small">{{ $message }}</div>@enderror
+              @if(!empty($credibledSecretSaved[$credKey]))
+                <div class="form-check mt-2">
+                  <input class="form-check-input" type="checkbox" name="clear_{{ $credKey }}" value="1" id="clear_{{ $credKey }}" form="credibledSettingsForm">
+                  <label for="clear_{{ $credKey }}" class="form-check-label">Remove the saved value and use .env</label>
+                </div>
+              @endif
+            </div>
+            @endforeach
+          </div>
+          <div class="d-flex justify-content-end">
+            <button type="submit" class="btn btn-primary" form="credibledSettingsForm">
+              <i class="fas fa-save mr-1"></i> Save Credibled Settings
+            </button>
+          </div>
+        </div>
+        @endif
 
         {{-- Invoice Text --}}
         <div class="tab-pane fade" id="tab-tax" role="tabpanel">
@@ -967,6 +1047,13 @@
       </button>
     </div>
   </form>
+
+  {{-- add/update by tanmay das 12-12-26: the Credibled tab's own form (fields attach with form="credibledSettingsForm") --}}
+  @if($canCredibled)
+  <form id="credibledSettingsForm" method="post" action="{{ route('admin.settings.credibled.update') }}">
+    @csrf
+  </form>
+  @endif
 </div>
 
 <!-- FAQ Modal -->
@@ -1022,7 +1109,7 @@
 <script>
   (function () {
     var params = new URLSearchParams(window.location.search);
-    var tab = params.get('tab') || @json($errors->hasAny(['SITE_LOGO_FILE', 'SITE_FAVICON_FILE']) ? 'branding' : null); // add/update by tanmay das 01-11-26: reopen Logo & Favicon after a failed upload. expects "general", "canlii", "mail", "stripe", "tax", "tax-rates", "db"
+    var tab = params.get('tab') || @json($errors->hasAny(['SITE_LOGO_FILE', 'SITE_FAVICON_FILE']) ? 'branding' : ($errors->hasAny(['CREDIBLED_ENV', 'CREDIBLED_BASE_URL', 'CREDIBLED_API_KEY', 'CREDIBLED_WEBHOOK_SECRET']) ? 'credibled' : null)); // add/update by tanmay das 01-11-26: reopen Logo & Favicon after a failed upload. expects "general", "canlii", "mail", "stripe", "tax", "tax-rates", "db"
     if (tab) {
       var target = '#tab-' + tab;
       var $link = $('#settingsTabs a[href="' + target + '"]');
@@ -1041,7 +1128,7 @@
   (function () {
     var $saveFooter = $('#settingsSaveFooter');
     if (!$saveFooter.length) return;
-    var noSaveTabs = ['#tab-tax-rates', '#tab-db', '#tab-faqs'];
+    var noSaveTabs = ['#tab-tax-rates', '#tab-db', '#tab-faqs', '#tab-credibled']; // add/update by tanmay das 12-12-26: Credibled has its own save button
 
     function toggleSaveFooter(activeHref) {
       // add/update by tanmay das 29-07-26: swap d-flex/d-none instead of jQuery show()/hide() --

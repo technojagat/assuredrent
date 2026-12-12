@@ -67,6 +67,7 @@ class AdminAccess
         'admin.lease-forms.'            => 'Acknowledgement Details',
         'admin.relationships.'          => 'Reference Relations',
         'admin.legal-pages.'            => 'Legal Pages', // add/update by tanmay das 06-11-26
+        'admin.settings.credibled'      => 'Credibled API', // add/update by tanmay das 12-12-26
         'admin.settings.'               => 'Settings',
         'admin.backup.'                 => 'Settings',
     ];
@@ -75,7 +76,7 @@ class AdminAccess
     public const MENU_ORDER = [
         'Dashboard', 'Banners', 'Notifications', 'Sponsors & Ads', 'Users', 'Landlord Properties', 'Property Applications', 'Tenant Profiles', 'Landlord Profiles',
         'Tenant KYC', 'Background Check', 'Income Verification', 'Criminal Record Check', 'Complaints', 'Support Tickets',
-        'Billing & Payments', 'Helpful', 'Acknowledgement Details', 'Reference Relations', 'Legal Pages', 'Settings',
+        'Billing & Payments', 'Helpful', 'Acknowledgement Details', 'Reference Relations', 'Legal Pages', 'Credibled API', 'Settings', // add/update by tanmay das 12-12-26: Credibled API
     ];
 
     /** @var array<string, array<string, true>> role name => allowed route names, per request */

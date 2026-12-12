@@ -1012,6 +1012,8 @@ Route::prefix('admin')
         Route::prefix('settings')->name('admin.settings.')->group(function () {
             Route::get('/',  [SettingsController::class, 'edit'])->name('edit');
             Route::post('/', [SettingsController::class, 'update'])->name('update');
+            // add/update by tanmay das 12-12-26: Credibled API credentials -- own route = own permission (AdminAccess::MENUS)
+            Route::post('/credibled', [SettingsController::class, 'updateCredibled'])->name('credibled.update');
             Route::post('/test-mail', [SettingsController::class, 'sendTestEmail'])->name('test-mail');
             Route::post('/faq-save', [SettingsController::class, 'saveFaq'])->name('save-faq');
             Route::post('/faq/{id}', [SettingsController::class, 'deleteFaq'])->name('delete-faq');

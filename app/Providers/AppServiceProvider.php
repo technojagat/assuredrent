@@ -81,5 +81,14 @@ class AppServiceProvider extends ServiceProvider
             'assured.brand.favicon_url'            => $faviconUrl,
             'assured.brand.whatsapp_number'        => Settings::get('SOCIAL_WHATSAPP_NUMBER', ''),
         ]);
+
+        // add/update by tanmay das 12-12-26: Credibled credentials from admin/settings, falling back to the .env values
+        // already loaded into config/services.php (read from config, not env(), so it also works with config:cache)
+        config(Settings::credibledConfig([
+            'env'            => config('services.credibled.env'),
+            'base_url'       => config('services.credibled.base_url'),
+            'api_key'        => config('services.credibled.api_key'),
+            'webhook_secret' => config('services.credibled.webhook_secret'),
+        ]));
     }
 }
