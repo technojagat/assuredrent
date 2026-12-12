@@ -1244,7 +1244,7 @@
   #crcLevelModal .crc-option { position: relative; display: block; height: 100%; margin: 0; cursor: pointer; }
   #crcLevelModal .crc-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   /* add/update by tanmay das 12-12-26: .crc-card is a <span>; without display:block its border broke into pieces around each line */
-  #crcLevelModal .crc-card { display: block; height: 100%; border: 2px solid #dfe5ec; border-radius: 12px; padding: .95rem 1rem; background: #fff; transition: border-color .15s, box-shadow .15s; }
+  #crcLevelModal .crc-card { display: block !important; height: 100%; border: 2px solid #dfe5ec; border-radius: 12px; padding: .95rem 1rem; background: #fff; transition: border-color .15s, box-shadow .15s; }
   #crcLevelModal .crc-option:hover .crc-card { border-color: #9fb3c8; }
   #crcLevelModal .crc-option input:checked + .crc-card { border-color: #00695a; box-shadow: 0 0 0 3px rgba(0, 105, 90, .15); background: #f5fbfa; }
   #crcLevelModal .crc-option input:focus-visible + .crc-card { outline: 3px solid rgba(0, 105, 90, .45); outline-offset: 2px; }
@@ -1298,7 +1298,8 @@
                   data-short="{{ $info['short'] }}" data-total="{{ number_format($q['total_cents'] / 100, 2) }}"
                   {{ $enabled ? '' : 'disabled' }} {{ $enabled && $lvl === $crcDefault ? 'checked' : '' }}
                   aria-describedby="crc-{{ $lvl }}-price">
-                <span class="crc-card">
+                {{-- add/update by tanmay das 12-12-26: div, not span -- an inline span split its border into pieces --}}
+                <div class="crc-card">
                   <span class="crc-card-head">
                     <span class="crc-radio" aria-hidden="true"></span>
                     <span>
@@ -1328,7 +1329,7 @@
                       </li>
                     @endforeach
                   </ul>
-                </span>
+                </div>
               </label>
             @endforeach
           </div>
