@@ -38,26 +38,50 @@
   .guide-pop-close { border: 0; background: transparent; font-size: 1.4rem; line-height: 1; color: #475569; padding: 0 .25rem; }
   .guide-pop-close:focus-visible { outline: 2px solid #00695a; }
   .guide-pop-note { margin: 0 0 .5rem; color: #475569; }
+  /* add/update by tanmay das 12-12-26: compact vertical stepper -- one line per step, only the current / waiting step
+     is expanded; a thin line joins the number circles. --pt / --pl are the step's own padding, so the line always runs
+     through the circle centres (also in the highlighted step, which uses negative side margins). */
   .guide-steps { list-style: none; margin: 0; padding: 0; }
-  .guide-step { display: flex; gap: .65rem; padding: .5rem 0; position: relative; }
-  .guide-step + .guide-step { border-top: 1px dashed #e2e8f0; }
-  .guide-step-num { flex: 0 0 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 700; background: #e2e8f0; color: #475569; }
-  .guide-step-title { font-weight: 700; }
-  .guide-step-who { font-weight: 600; font-size: 12px; color: #64748b; margin-left: .25rem; }
-  .guide-step-text { color: #334155; margin-top: .15rem; }
-  .guide-step-tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 1rem; padding: 0 .5rem; margin-left: .25rem; }
+  .guide-step { --pt: .3rem; --pl: 0px; display: flex; align-items: flex-start; gap: .6rem; padding: var(--pt) var(--pl); position: relative; }
+  .guide-step::before { content: ""; position: absolute; left: calc(var(--pl) + 11px); top: 0; bottom: 0; width: 2px; background: #e2e8f0; }
+  .guide-step:first-child::before { top: calc(var(--pt) + 12px); }
+  .guide-step:last-child::before { bottom: auto; height: calc(var(--pt) + 12px); }
+  .guide-step:only-child::before { display: none; }
+  .guide-step.is-done::before { background: #a7e3bf; } /* the done part of the line reads green */
+  .guide-step-num { position: relative; z-index: 1; flex: 0 0 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; font-size: 12px; font-weight: 700; background: #fff; color: #475569; border: 2px solid #cbd5e1; }
+  .guide-step-body { flex: 1; min-width: 0; padding-top: 1px; }
+  .guide-step-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .4rem; row-gap: .1rem; line-height: 1.35; }
+  .guide-step-name { font-weight: 700; }
+  .guide-step-who { font-weight: 600; font-size: 12px; color: #64748b; }
+  .guide-step-text { color: #334155; margin-top: .25rem; font-size: 13.5px; line-height: 1.45; }
+  .guide-step-tag { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 1rem; padding: 0 .45rem; line-height: 1.5; white-space: nowrap; }
   .tag-done { background: #dcfce7; color: #14532d; }
   .tag-skip { background: #f1f5f9; color: #475569; }
   .tag-now  { background: #c77700; color: #fff; }
   .tag-wait { background: #e2e8f0; color: #1C2E4A; }
-  .guide-step.is-done .guide-step-num { background: #1b8a4c; color: #fff; }
-  .guide-step.is-done .guide-step-title, .guide-step.is-skipped .guide-step-title { color: #475569; }
-  .guide-step.is-current { background: #fff8e1; margin: 0 -.5rem; padding: .5rem; border-radius: .4rem; }
-  .guide-step.is-current .guide-step-num { background: #c77700; color: #fff; }
-  .guide-step.is-waiting { background: #f1f5f9; margin: 0 -.5rem; padding: .5rem; border-radius: .4rem; }
-  .guide-step.is-waiting .guide-step-num { background: #64748b; color: #fff; }
-  .guide-go { margin-top: .45rem; }
+  .guide-step.is-done .guide-step-num { background: #1b8a4c; border-color: #1b8a4c; color: #fff; }
+  .guide-step.is-done .guide-step-name, .guide-step.is-skipped .guide-step-name, .guide-step.is-na .guide-step-name { color: #475569; font-weight: 600; }
+  .guide-step.is-skipped .guide-step-num, .guide-step.is-na .guide-step-num { border-style: dashed; color: #64748b; }
+  .guide-step.is-todo .guide-step-name, .guide-step.is-idle .guide-step-name { color: #1C2E4A; font-weight: 600; }
+  .guide-step.is-current, .guide-step.is-waiting { --pt: .55rem; --pl: .5rem; margin: .2rem -.5rem; border-radius: .45rem; }
+  .guide-step.is-current { background: #fff8e1; box-shadow: inset 3px 0 0 #c77700; }
+  .guide-step.is-current .guide-step-num { background: #c77700; border-color: #c77700; color: #fff; }
+  .guide-step.is-waiting { background: #f1f5f9; box-shadow: inset 3px 0 0 #64748b; }
+  .guide-step.is-waiting .guide-step-num { background: #64748b; border-color: #64748b; color: #fff; }
+  /* the margin above/below the highlighted step would break the line -- bridge it */
+  .guide-step.is-current::after, .guide-step.is-waiting::after { content: ""; position: absolute; left: calc(var(--pl) + 11px);
+    top: -.2rem; bottom: -.2rem; width: 2px; background: #e2e8f0; z-index: 0; }
+  .guide-step.is-current:first-child::after, .guide-step.is-waiting:first-child::after { top: calc(var(--pt) + 12px); }
+  .guide-step.is-current:last-child::after, .guide-step.is-waiting:last-child::after { bottom: auto; top: 0; height: calc(var(--pt) + 12px); }
+  .guide-step.is-current::before, .guide-step.is-waiting::before { display: none; }
+  /* compact action button -- the theme's .btn padding / radius / shadow are too big here */
+  .guide-pop .btn.guide-go { display: inline-flex; align-items: center; gap: .4rem; width: auto; margin-top: .5rem; padding: .3rem .75rem;
+    font-size: 13px; line-height: 1.4; border-radius: .4rem; box-shadow: none;
+    background: #00695a !important; border: 1px solid #00695a !important; color: #fff !important; }
+  .guide-pop .btn.guide-go:hover { background: #004d42 !important; border-color: #004d42 !important; }
+  .guide-pop .btn.guide-go:focus-visible { outline: 3px solid rgba(0, 105, 90, .45); outline-offset: 2px; }
+  .guide-pop .btn.guide-go i { font-size: 11px; }
   .guide-step-skip { font-size: 12px; color: #64748b; margin-top: .3rem; }
 
   /* add/update by tanmay das 28-10-26: icon-only View on the Finalize modal's agreement options */
@@ -191,16 +215,22 @@
             // furthest stage back, so applications approved under the older flow still show where they really are.
             $ivStarted = in_array($ivStatus, ['email_sent', 'in_progress', 'verified'], true);
             $bgStarted = in_array($bgStatus, ['pending', 'checked'], true);
+            // add/update by tanmay das 12-12-26: Criminal Record Check state is worked out here (was in the Screening
+            // tile) so the guide can use it; it is the 3rd recommended check, so the guide now has 8 steps (9 = all done)
+            $crcCheck = $crcChecks->get($row->app_id);
+            [$crcBadge, $crcText] = \App\Models\CriminalRecordCheck::badgeFor($crcCheck);
+            $crcActive = $crcCheck && $crcCheck->blocksNewRequest();
+            $crcAvailable = collect($crcQuotes)->contains(fn ($q) => $q['base_cents'] > 0);
             if ($row->status === 'Rejected') {
                 $current = null;                                   // no guide
             } elseif ($row->agreement_id && $row->inspection_report_file) {
-                $current = 8;                                      // all done
+                $current = 9;                                      // all done
             } elseif ($row->agreement_id) {
-                $current = 7;
+                $current = 8;
             } elseif ($row->signed_agreement_file && $row->finalized_at) {
-                $current = 6;
+                $current = 7;
             } elseif ($row->finalized_at) {
-                $current = 5;
+                $current = 6;
             } elseif ($finalizeLockReason) {
                 $current = 0;                                      // another tenant chosen
             } elseif (!$row->contact_info_requested_at) {
@@ -209,46 +239,59 @@
                 $current = 2;
             } elseif (!$ivStarted) {
                 $current = 3;
+            } elseif (!$crcActive && $crcAvailable) {
+                $current = 4;                                      // not offered yet -> never the current step
             } else {
-                $current = 4;
+                $current = 5;
             }
 
             $guideSteps = [
                 1 => ['title' => 'Request contact info', 'who' => 'You', 'target' => 'contact', 'action' => 'Request contact info',
                       'text' => 'Click "Request for Contact info" and accept the terms. The tenant\'s phone number and email then appear on this card.'],
                 2 => ['title' => 'Run a Background Check', 'who' => 'You (recommended)', 'target' => 'bg', 'action' => 'Start Background Check',
-                      'text' => 'Use the Background Check button in Screening. You pay once; AssuredRent checks Canadian court records and posts the result here.',
+                      'text' => 'Use the Background Check button in Screening. You pay once; AssuredRent checks Canadian court records and posts the result here. This is separate from the Criminal Record Check (step 4).',
                       'status' => $bgStatus === 'checked' ? 'Completed' : ($bgStatus === 'pending' ? 'In progress' : null)],
                 3 => ['title' => 'Request Income Verification', 'who' => 'You (recommended)', 'target' => 'iv', 'action' => 'Request Income Verification',
                       'text' => 'Use the Income Verification button in Screening. The tenant gets a secure bank link; you are emailed when they finish.',
                       'status' => $ivStatus === 'verified' ? 'Verified' : (in_array($ivStatus, ['email_sent', 'in_progress'], true) ? 'Waiting for tenant' : null)],
-                4 => ['title' => 'Talk to the tenant, then Finalize', 'who' => 'You', 'target' => 'finalize', 'action' => 'Finalize this tenant',
+                // add/update by tanmay das 12-12-26: new recommended step -- Canadian Criminal Record Check (separate from the court-records Background Check)
+                4 => ['title' => 'Run a Criminal Record Check', 'who' => 'You (recommended)', 'target' => 'crc', 'action' => 'Start Criminal Record Check',
+                      'text' => 'Use the Criminal Record Check button in Screening. Pick Basic or Enhanced and pay; the tenant gets a secure link to consent, and the result is posted here.',
+                      'status' => $crcActive ? $crcText : null,
+                      'unavailable' => !$crcActive && !$crcAvailable],
+                5 => ['title' => 'Talk to the tenant, then Finalize', 'who' => 'You', 'target' => 'finalize', 'action' => 'Finalize this tenant',
                       'text' => 'Call or email the tenant. If you want to rent to them, click "Finalize": enter the meeting and move-in dates and upload the agreement. It is emailed to the tenant.'],
-                5 => ['title' => 'Tenant signs the agreement', 'who' => 'Tenant', 'target' => null, 'action' => null,
+                6 => ['title' => 'Tenant signs the agreement', 'who' => 'Tenant', 'target' => null, 'action' => null,
                       'text' => 'The tenant signs and uploads the agreement'
                           . ($row->agreement_sign_by ? ' by ' . \Carbon\Carbon::parse($row->agreement_sign_by)->format('d M Y') : '')
                           . '. You get an email when it is in.'],
-                6 => ['title' => 'Generate the agreement number', 'who' => 'You', 'target' => 'generate', 'action' => 'Review & Generate',
+                7 => ['title' => 'Generate the agreement number', 'who' => 'You', 'target' => 'generate', 'action' => 'Review & Generate',
                       'text' => 'Check the signed copy (View in the Signed step), then click "Generate". This approves the tenant and tells the other applicants.'],
-                7 => ['title' => 'Tenant uploads the move-in inspection', 'who' => 'Tenant', 'target' => null, 'action' => null,
+                8 => ['title' => 'Tenant uploads the move-in inspection', 'who' => 'Tenant', 'target' => null, 'action' => null,
                       'text' => 'The tenant uploads the filled move-in inspection report. You get an email when it is in. Then you are done.'],
             ];
+            $guideTotal = count($guideSteps); // add/update by tanmay das 12-12-26: "n of 8"; all done = $guideTotal + 1
+            $guideOptional = [2, 3, 4];       // add/update by tanmay das 12-12-26: recommended screening steps (can be skipped)
             foreach ($guideSteps as $n => &$gs) {
                 if ($current === 0 || $current === null) {
                     $gs['state'] = 'idle';
                 } elseif ($n < $current) {
                     // a step passed without being done reads "Skipped" (recommended screening, or contact info on older applications)
-                    $gs['state'] = ((in_array($n, [2, 3], true) && empty($gs['status'])) || ($n === 1 && !$row->contact_info_requested_at)) ? 'skipped' : 'done';
+                    $gs['state'] = ((in_array($n, $guideOptional, true) && empty($gs['status'])) || ($n === 1 && !$row->contact_info_requested_at)) ? 'skipped' : 'done';
                 } elseif ($n === $current) {
                     $gs['state'] = $gs['target'] ? 'current' : 'waiting';
                 } else {
                     $gs['state'] = 'todo';
                 }
+                // add/update by tanmay das 12-12-26: a check that is not offered yet reads "Not available" instead of todo / skipped
+                if (!empty($gs['unavailable']) && in_array($gs['state'], ['todo', 'skipped'], true)) {
+                    $gs['state'] = 'na';
+                }
             }
             unset($gs);
 
-            $guideCurrent = ($current >= 1 && $current <= 7) ? $guideSteps[$current] : null;
-            $guideKind = $current === 8 ? 'done' : ($current === 0 ? 'info' : ($guideCurrent && $guideCurrent['target'] ? 'act' : 'wait'));
+            $guideCurrent = ($current >= 1 && $current <= $guideTotal) ? $guideSteps[$current] : null;
+            $guideKind = $current === $guideTotal + 1 ? 'done' : ($current === 0 ? 'info' : ($guideCurrent && $guideCurrent['target'] ? 'act' : 'wait'));
             $guideTarget = $guideCurrent['target'] ?? null;    // which real button gets the highlight
           @endphp
           {{-- add/update by tanmay das 14-10-26: two cards per row from lg up (was 3 at xl); one per row below --}}
@@ -386,10 +429,7 @@
                   {{-- add/update by tanmay das 11-12-26: Canadian Criminal Record Check tile (Credibled). Not requested ->
                        consent (if needed) + level modal -> Stripe; once paid the button opens the status/result page. --}}
                   @php
-                    $crcCheck = $crcChecks->get($row->app_id);
-                    [$crcBadge, $crcText] = \App\Models\CriminalRecordCheck::badgeFor($crcCheck);
-                    $crcActive = $crcCheck && $crcCheck->blocksNewRequest();
-                    $crcAvailable = collect($crcQuotes)->contains(fn ($q) => $q['base_cents'] > 0);
+                    // add/update by tanmay das 12-12-26: $crcCheck / $crcBadge / $crcText / $crcActive / $crcAvailable are set in the guide block above
                     if ($crcActive && $crcCheck->isComplete()) {
                         [$crcBtnClass, $crcBtnIcon, $crcBtnLabel] = [$crcCheck->credibled_result === 'Review' ? 'btn-danger' : 'btn-success', 'fa-file-alt', 'Criminal Record Check Completed — view result'];
                     } elseif ($crcActive && $crcCheck->isSubmissionFailed()) {
@@ -406,12 +446,13 @@
                       <span class="badge badge-{{ $crcBadge }}">{{ $crcText }}</span>
                       @if($crcActive)
                       <a href="{{ route('landlord.applications.criminal.show', $row->app_id) }}"
-                        class="btn btn-sm {{ $crcBtnClass }} btn-compact"
+                        class="btn btn-sm {{ $crcBtnClass }} btn-compact" data-guide-target="crc" {{-- add/update by tanmay das 12-12-26 --}}
                         data-toggle="tooltip" data-placement="top" title="{{ $crcBtnLabel }}" aria-label="{{ $crcBtnLabel }}">
                         <i class="fas {{ $crcBtnIcon }}" aria-hidden="true"></i>
                       </a>
                       @elseif($crcAvailable)
-                      <button type="button" class="btn btn-sm btn-primary btn-compact js-crc-trigger"
+                      {{-- add/update by tanmay das 12-12-26: guide target "crc" (step 4) + highlight when it is the next step --}}
+                      <button type="button" class="btn btn-sm btn-primary btn-compact js-crc-trigger {{ $guideTarget === 'crc' ? 'is-next' : '' }}" data-guide-target="crc"
                         data-app-id="{{ $row->app_id }}"
                         data-app-ref="{{ $row->application_id ?? '#' . $row->app_id }}"
                         data-tenant-name="{{ $row->tenant_name }}"
@@ -630,12 +671,13 @@
                     aria-expanded="false" aria-controls="guidePop{{ $row->app_id }}" aria-haspopup="dialog">
                     <i class="fas {{ ['act' => 'fa-hand-point-right', 'wait' => 'fa-hourglass-half', 'done' => 'fa-check-circle', 'info' => 'fa-info-circle'][$guideKind] }}" aria-hidden="true"></i>
                     <span class="guide-btn-text">
-                      @if($current === 8)
+                      @if($current === $guideTotal + 1)
                         All steps complete
                       @elseif($current === 0)
                         Another tenant has been chosen
                       @else
-                        {{ $guideKind === 'act' ? 'Next step' : 'Waiting on tenant' }} ({{ $current }} of 7): {{ $guideCurrent['title'] }}
+                        {{-- add/update by tanmay das 12-12-26: total from $guideTotal (now 8) --}}
+                        {{ $guideKind === 'act' ? 'Next step' : 'Waiting on tenant' }} ({{ $current }} of {{ $guideTotal }}): {{ $guideCurrent['title'] }}
                       @endif
                     </span>
                     <span class="guide-btn-more">Guide <i class="fas fa-chevron-up" aria-hidden="true"></i></span>
@@ -651,29 +693,33 @@
                     @if($current === 0)
                     <p class="guide-pop-note">This property is going ahead with another applicant, so nothing more is needed for this tenant.</p>
                     @endif
+                    {{-- add/update by tanmay das 12-12-26: compact vertical stepper -- only the current / waiting step shows its
+                         full text (and action button); every other step is one line: number, title, who, tag --}}
                     <ol class="guide-steps">
                       @foreach($guideSteps as $n => $gs)
-                      <li class="guide-step is-{{ $gs['state'] }}" @if($gs['state'] === 'current' || $gs['state'] === 'waiting') aria-current="step" @endif>
+                      @php $gsOpen = in_array($gs['state'], ['current', 'waiting'], true); @endphp
+                      <li class="guide-step is-{{ $gs['state'] }}" @if($gsOpen) aria-current="step" @endif>
                         <span class="guide-step-num" aria-hidden="true">
                           @if($gs['state'] === 'done')<i class="fas fa-check"></i>@else{{ $n }}@endif
                         </span>
                         <div class="guide-step-body">
                           <div class="guide-step-title">
-                            {{ $gs['title'] }}
+                            <span class="guide-step-name">{{ $gs['title'] }}</span>
                             <span class="guide-step-who">{{ $gs['who'] }}</span>
                             @if($gs['state'] === 'done')<span class="guide-step-tag tag-done">{{ $gs['status'] ?? 'Done' }}</span>@endif
                             @if($gs['state'] === 'skipped')<span class="guide-step-tag tag-skip">Skipped</span>@endif
+                            @if($gs['state'] === 'na')<span class="guide-step-tag tag-skip">Not available yet</span>@endif
                             @if($gs['state'] === 'current')<span class="guide-step-tag tag-now">Now</span>@endif
                             @if($gs['state'] === 'waiting')<span class="guide-step-tag tag-wait">Waiting</span>@endif
                           </div>
-                          @if(in_array($gs['state'], ['current', 'waiting', 'todo', 'idle'], true))
+                          @if($gsOpen)
                           <div class="guide-step-text">{{ $gs['text'] }}</div>
                           @endif
                           @if($gs['state'] === 'current' && $gs['action'])
-                          <button type="button" class="btn btn-sm btn-primary guide-go js-guide-go" data-guide-go="{{ $gs['target'] }}">
-                            {{ $gs['action'] }} <i class="fas fa-arrow-right ml-1" aria-hidden="true"></i>
+                          <button type="button" class="btn btn-primary guide-go js-guide-go" data-guide-go="{{ $gs['target'] }}">
+                            {{ $gs['action'] }} <i class="fas fa-arrow-right" aria-hidden="true"></i>
                           </button>
-                          @if(in_array($n, [2, 3], true))
+                          @if(in_array($n, $guideOptional, true))
                           <div class="guide-step-skip">Optional: you can go straight to Finalize.</div>
                           @endif
                           @endif
@@ -1615,6 +1661,8 @@
       }
       if (e.target.closest('.js-guide-close')) { close(true); return; }
 
+      // add/update by tanmay das 12-12-26: targets are contact / bg / iv / crc / finalize / generate; "crc" is the
+      // Criminal Record Check trigger (opens its consent + level modal) or, once started, its status link
       var go = e.target.closest('.js-guide-go');
       if (go) {
         var card = go.closest('.applicant-card');
