@@ -1195,9 +1195,10 @@
   #crcLevelModal fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   #crcLevelModal .crc-options { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
   @media (max-width: 575.98px) { #crcLevelModal .crc-options { grid-template-columns: 1fr; } }
-  #crcLevelModal .crc-option { position: relative; display: block; margin: 0; cursor: pointer; }
+  #crcLevelModal .crc-option { position: relative; display: block; height: 100%; margin: 0; cursor: pointer; }
   #crcLevelModal .crc-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  #crcLevelModal .crc-card { height: 100%; border: 2px solid #dfe5ec; border-radius: 12px; padding: .95rem 1rem; background: #fff; transition: border-color .15s, box-shadow .15s; }
+  /* add/update by tanmay das 12-12-26: .crc-card is a <span>; without display:block its border broke into pieces around each line */
+  #crcLevelModal .crc-card { display: block; height: 100%; border: 2px solid #dfe5ec; border-radius: 12px; padding: .95rem 1rem; background: #fff; transition: border-color .15s, box-shadow .15s; }
   #crcLevelModal .crc-option:hover .crc-card { border-color: #9fb3c8; }
   #crcLevelModal .crc-option input:checked + .crc-card { border-color: #00695a; box-shadow: 0 0 0 3px rgba(0, 105, 90, .15); background: #f5fbfa; }
   #crcLevelModal .crc-option input:focus-visible + .crc-card { outline: 3px solid rgba(0, 105, 90, .45); outline-offset: 2px; }
