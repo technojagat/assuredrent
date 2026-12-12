@@ -1106,10 +1106,16 @@
 
 @endsection
 @push('scripts')
+@php
+  // add/update by tanmay das 12-12-26: computed here because @json() splits its argument on commas
+  $errorTab = $errors->hasAny(['SITE_LOGO_FILE', 'SITE_FAVICON_FILE'])
+      ? 'branding'
+      : ($errors->hasAny(['CREDIBLED_ENV', 'CREDIBLED_BASE_URL', 'CREDIBLED_API_KEY', 'CREDIBLED_WEBHOOK_SECRET']) ? 'credibled' : null);
+@endphp
 <script>
   (function () {
     var params = new URLSearchParams(window.location.search);
-    var tab = params.get('tab') || @json($errors->hasAny(['SITE_LOGO_FILE', 'SITE_FAVICON_FILE']) ? 'branding' : ($errors->hasAny(['CREDIBLED_ENV', 'CREDIBLED_BASE_URL', 'CREDIBLED_API_KEY', 'CREDIBLED_WEBHOOK_SECRET']) ? 'credibled' : null)); // add/update by tanmay das 01-11-26: reopen Logo & Favicon after a failed upload. expects "general", "canlii", "mail", "stripe", "tax", "tax-rates", "db"
+    var tab = params.get('tab') || @json($errorTab); // add/update by tanmay das 01-11-26: reopen Logo & Favicon after a failed upload. expects "general", "canlii", "mail", "stripe", "tax", "tax-rates", "db"
     if (tab) {
       var target = '#tab-' + tab;
       var $link = $('#settingsTabs a[href="' + target + '"]');
