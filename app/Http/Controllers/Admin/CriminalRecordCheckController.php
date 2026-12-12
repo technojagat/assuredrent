@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CriminalRecordCheck;
+use App\Services\Credibled\CredibledException;
 use App\Services\CriminalRecordCheckService;
 use Illuminate\Http\Request;
 
@@ -66,6 +67,26 @@ class CriminalRecordCheckController extends Controller
         return $this->service->refreshStatus($check)
             ? back()->with('success', 'Status refreshed from Credibled.')
             : back()->with('error', 'Could not refresh the status (no Credibled check yet, or the API call failed -- see the log).');
+    }
+
+    /** add/update by tanmay das 12-12-26: download the finished Credibled report (same proxy as the landlord's). */
+    public function pdf(CriminalRecordCheck $check)
+    {
+        abort_unless($check->credibled_check_uuid && $check->isComplete(), 404);
+
+        try {
+            $body = $this->service->reportPdf($check);
+        } catch (CredibledException $e) {
+            return back()->with('error', 'Could not download the report from Credibled: ' . $e->getMessage());
+        }
+        if ($body === null) {
+            return back()->with('error', 'Credibled did not return a PDF report for this check yet.');
+        }
+
+        $check->loadMissing('application:id,application_id');
+        $ref = $check->application?->application_id ?: $check->invoice_no ?: $check->id;
+
+        return CriminalRecordCheckService::pdfDownload($body, 'criminal-record-check-' . $ref . '.pdf');
     }
 
     public function retry(CriminalRecordCheck $check)

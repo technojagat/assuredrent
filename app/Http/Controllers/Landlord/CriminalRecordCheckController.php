@@ -6,11 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\CriminalRecordCheck;
 use App\Models\RequiredDocument;
 use App\Models\TenantApplication;
-use App\Services\Credibled\CredibledClient;
 use App\Services\Credibled\CredibledException;
 use App\Services\CriminalRecordCheckService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Stripe\Checkout\Session as CheckoutSession;
@@ -238,40 +236,21 @@ class CriminalRecordCheckController extends Controller
     }
 
     /** Report PDF, proxied through our backend so the Credibled link/key never reach the browser. */
-    public function pdf(TenantApplication $application, CredibledClient $client)
+    public function pdf(TenantApplication $application)
     {
         $this->authorizeLandlord($application);
         $check = $this->latestPaidCheck($application);
         abort_unless($check && $check->credibled_check_uuid && $check->isComplete(), 404);
 
+        // add/update by tanmay das 12-12-26: fetching moved to CriminalRecordCheckService::reportPdf() (shared with admin)
         try {
-            $response = $client->pdf($check->credibled_check_uuid);
-            $type = strtolower((string) $response->header('Content-Type'));
-            $body = $response->body();
-
-            // JSON answer holding a download link: fetch it server-side
-            if (str_contains($type, 'json')) {
-                $json = CredibledClient::unwrap($response->json());
-                $url = $json['pdf_url'] ?? $json['url'] ?? $json['download_url'] ?? $json['file'] ?? null;
-                abort_unless(is_string($url) && str_starts_with($url, 'https://'), 404);
-                $file = Http::timeout(30)->get($url);
-                abort_unless($file->successful(), 502);
-                $body = $file->body();
-            }
-
-            abort_unless(str_starts_with($body, '%PDF'), 502);
+            $body = $this->service->reportPdf($check);
         } catch (CredibledException $e) {
             return back()->with('error', 'The report is not available yet. Please try again later.');
         }
+        abort_unless($body !== null, 502);
 
-        $name = 'criminal-record-check-' . ($application->application_id ?: $application->id) . '.pdf';
-
-        return response($body, 200, [
-            'Content-Type'           => 'application/pdf',
-            'Content-Disposition'    => 'attachment; filename="' . $name . '"',
-            'Cache-Control'          => 'private, no-store',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return CriminalRecordCheckService::pdfDownload($body, 'criminal-record-check-' . ($application->application_id ?: $application->id) . '.pdf');
     }
 
     /** Invoice page -- reuses the income-verification invoice layout. */

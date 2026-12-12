@@ -945,6 +945,9 @@ Route::prefix('admin')
             ->name('admin.criminal_record_checks.show');
         Route::post('/criminal-record-checks/{check}/refresh', [\App\Http\Controllers\Admin\CriminalRecordCheckController::class, 'refresh'])
             ->name('admin.criminal_record_checks.refresh');
+        // add/update by tanmay das 12-12-26: report PDF download (own permission, see AdminAccess)
+        Route::get('/criminal-record-checks/{check}/report.pdf', [\App\Http\Controllers\Admin\CriminalRecordCheckController::class, 'pdf'])
+            ->name('admin.criminal_record_checks.pdf');
         Route::post('/criminal-record-checks/{check}/retry', [\App\Http\Controllers\Admin\CriminalRecordCheckController::class, 'retry'])
             ->name('admin.criminal_record_checks.retry');
 

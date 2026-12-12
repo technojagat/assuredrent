@@ -11,6 +11,7 @@ use App\Services\Credibled\CredibledClient;
 use App\Services\Credibled\CredibledDuplicateException;
 use App\Services\Credibled\CredibledException;
 use App\Support\Settings;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Stripe\Stripe;
@@ -393,5 +394,49 @@ class CriminalRecordCheckService
             'tax'         => $tax,
             'tax_parts'   => CanadaTaxService::labelParts($tax),
         ];
+    }
+
+    /**
+     * add/update by tanmay das 12-12-26: the finished report as raw PDF bytes, fetched server-side so the Credibled
+     * link/key never reach the browser. Shared by the landlord and admin download buttons. Returns null when the
+     * check is not complete or Credibled gave back something that is not a PDF; throws CredibledException when
+     * the API call itself fails.
+     */
+    public function reportPdf(CriminalRecordCheck $check): ?string
+    {
+        if (!$check->credibled_check_uuid || !$check->isComplete()) {
+            return null;
+        }
+
+        $response = $this->credibled->pdf($check->credibled_check_uuid);
+        $type = strtolower((string) $response->header('Content-Type'));
+        $body = $response->body();
+
+        // JSON answer holding a download link: fetch it server-side
+        if (str_contains($type, 'json')) {
+            $json = CredibledClient::unwrap($response->json());
+            $url = $json['pdf_url'] ?? $json['url'] ?? $json['download_url'] ?? $json['file'] ?? null;
+            if (!is_string($url) || !str_starts_with($url, 'https://')) {
+                return null;
+            }
+            $file = Http::timeout(30)->get($url);
+            if (!$file->successful()) {
+                return null;
+            }
+            $body = $file->body();
+        }
+
+        return str_starts_with($body, '%PDF') ? $body : null;
+    }
+
+    /** add/update by tanmay das 12-12-26: download response for reportPdf() bytes. */
+    public static function pdfDownload(string $body, string $filename)
+    {
+        return response($body, 200, [
+            'Content-Type'           => 'application/pdf',
+            'Content-Disposition'    => 'attachment; filename="' . $filename . '"',
+            'Cache-Control'          => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 }

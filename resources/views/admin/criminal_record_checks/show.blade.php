@@ -22,6 +22,12 @@
           <button class="btn btn-sm btn-outline-primary" type="submit"><i class="fas fa-sync-alt mr-1"></i> Refresh Status</button>
         </form>
       @endif
+      {{-- add/update by tanmay das 12-12-26: finished report PDF --}}
+      @if($check->credibled_check_uuid && $check->isComplete() && \App\Support\AdminAccess::can('admin.criminal_record_checks.pdf'))
+        <a href="{{ route('admin.criminal_record_checks.pdf', $check) }}" class="btn btn-sm btn-success">
+          <i class="fas fa-file-pdf mr-1" aria-hidden="true"></i> Download Report PDF
+        </a>
+      @endif
       @if($check->isPaid() && !$check->credibled_check_uuid && \App\Support\AdminAccess::can('admin.criminal_record_checks.retry'))
         <form method="POST" action="{{ route('admin.criminal_record_checks.retry', $check) }}" class="d-inline">
           @csrf
