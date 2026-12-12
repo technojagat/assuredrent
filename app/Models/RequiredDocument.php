@@ -35,6 +35,9 @@ class RequiredDocument extends Model
     // add/update by tanmay das 30-11-26: acknowledgement gate shown to the landlord before
     // starting/retrying Didit KYC verification (per landlord profile).
     public const CONTEXT_LANDLORD_KYC_VERIFICATION = 'landlord_kyc_verification';
+    // add/update by tanmay das 11-12-26: consent the landlord accepts before paying for a Canadian Criminal Record
+    // Check (Credibled) on the applicants page; recorded once per application.
+    public const CONTEXT_LANDLORD_CRIMINAL_RECORD_CHECK = 'landlord_criminal_record_check';
 
     protected $fillable = [
         'context',

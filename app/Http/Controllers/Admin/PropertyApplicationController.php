@@ -162,7 +162,10 @@ class PropertyApplicationController extends Controller
         $lastSends = $rows->isEmpty() ? collect() : TenantAgreementSend::whereIn('tenant_application_id', $rows->pluck('app_id'))
             ->orderByDesc('id')->get()->unique('tenant_application_id')->keyBy('tenant_application_id');
 
-        return view('admin.applications.applicants', compact('property', 'applicants', 'consentCounts', 'lastSends'));
+        // add/update by tanmay das 11-12-26: latest criminal record check per application (read-only badge)
+        $crcChecks = \App\Models\CriminalRecordCheck::latestForApplications($rows->pluck('app_id'));
+
+        return view('admin.applications.applicants', compact('property', 'applicants', 'consentCounts', 'lastSends', 'crcChecks'));
     }
 
     /**

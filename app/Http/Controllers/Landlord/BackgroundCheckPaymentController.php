@@ -59,7 +59,10 @@ class BackgroundCheckPaymentController extends Controller
         $bc = $buildQuery('background_check_payments', 'background_check', 'NULL');
         $iv = $buildQuery('income_verification_payments', 'income_verification', 'p.income_verification_id');
 
-        $payments = $bc->unionAll($iv)
+        // add/update by tanmay das 11-12-26: criminal record checks (same payment column names)
+        $crc = $buildQuery('criminal_record_checks', 'criminal_record_check', 'NULL');
+
+        $payments = $bc->unionAll($iv)->unionAll($crc)
             ->orderByDesc('txn_date')
             ->orderByDesc('id')
             ->paginate(20)
@@ -523,6 +526,14 @@ public function createCheckout(Request $request, TenantApplication $application)
         } catch (\Throwable $e) {
             // Log::error('Stripe webhook error', ['msg' => $e->getMessage()]);
             return response('Invalid', 400);
+        }
+
+        // add/update by tanmay das 11-12-26: Canadian Criminal Record Check payments share this Stripe endpoint; they
+        // carry metadata.crc_check_id (never bc_payment_id), so hand them off and stop here.
+        if (isset($event->data->object->metadata->crc_check_id)) {
+            app(\App\Services\CriminalRecordCheckService::class)->handleStripeEvent($event);
+
+            return response()->json(['ok' => true]);
         }
 
         switch ($event->type) {

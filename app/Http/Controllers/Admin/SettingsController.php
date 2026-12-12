@@ -12,6 +12,14 @@ use Illuminate\Support\Str;
 
 class SettingsController extends Controller
 {
+    // add/update by tanmay das 11-12-26: Canadian Criminal Record Check amounts (see App\Models\CriminalRecordCheck)
+    private const CRC_FEE_KEYS = [
+        'CRC_BASIC_AMOUNT_CENTS',
+        'CRC_ENHANCED_AMOUNT_CENTS',
+        'CRC_BASIC_CREDIBLED_COST_CENTS',
+        'CRC_ENHANCED_CREDIBLED_COST_CENTS',
+    ];
+
     public function edit()
     {
         $v = fn ($k, $d = null) => Settings::get($k, env($k, $d));
@@ -48,6 +56,9 @@ class SettingsController extends Controller
             // add/update by tanmay das 21-08-26: dedicated income-verification fee. Same
             // cents-stored / dollars-displayed treatment as the two above.
             'INCOME_VERIFICATION_AMOUNT_CENTS' => number_format(((int) $v('INCOME_VERIFICATION_AMOUNT_CENTS', 0)) / 100, 2, '.', ''),
+            // add/update by tanmay das 11-12-26: Canadian Criminal Record Check -- AssuredRent prices (charged to the
+            // landlord) and the Credibled cost (internal, records only). Cents stored, dollars shown.
+            'crcFees' => collect(self::CRC_FEE_KEYS)->mapWithKeys(fn ($k) => [$k => number_format(((int) $v($k, 0)) / 100, 2, '.', '')])->all(),
 
             // Tax & Invoice
             'HST_RATE'            => (float) $v('HST_RATE', 0.13),
@@ -119,6 +130,11 @@ class SettingsController extends Controller
             'BACKGROUND_CHECK_AMOUNT_CENTS' => ['nullable', 'numeric', 'min:0'],
             'KYC_CHECK_AMOUNT_CENTS' => ['nullable', 'numeric', 'min:0'],
             'INCOME_VERIFICATION_AMOUNT_CENTS' => ['nullable', 'numeric', 'min:0'],
+            // add/update by tanmay das 11-12-26: criminal record check prices / costs (dollars)
+            'CRC_BASIC_AMOUNT_CENTS'            => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'CRC_ENHANCED_AMOUNT_CENTS'         => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'CRC_BASIC_CREDIBLED_COST_CENTS'    => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'CRC_ENHANCED_CREDIBLED_COST_CENTS' => ['nullable', 'numeric', 'min:0', 'max:100000'],
 
             // Tax & Invoice
             'HST_RATE'                 => ['nullable', 'numeric', 'min:0'],
@@ -208,6 +224,12 @@ class SettingsController extends Controller
         }
         if (array_key_exists('INCOME_VERIFICATION_AMOUNT_CENTS', $data) && $data['INCOME_VERIFICATION_AMOUNT_CENTS'] !== null) {
             $data['INCOME_VERIFICATION_AMOUNT_CENTS'] = (int) round(((float) $data['INCOME_VERIFICATION_AMOUNT_CENTS']) * 100);
+        }
+        // add/update by tanmay das 11-12-26: criminal record check prices / costs, dollars -> cents
+        foreach (self::CRC_FEE_KEYS as $crcKey) {
+            if (array_key_exists($crcKey, $data) && $data[$crcKey] !== null) {
+                $data[$crcKey] = (int) round(((float) $data[$crcKey]) * 100);
+            }
         }
 
         // Prepare for saving

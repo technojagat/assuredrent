@@ -39,6 +39,10 @@
           <option value="landlord_kyc_verification" {{ old('context', request('context')) === 'landlord_kyc_verification' ? 'selected' : '' }}>
             Landlord &mdash; KYC Verification Acknowledgement
           </option>
+          {{-- add/update by tanmay das 11-12-26 --}}
+          <option value="landlord_criminal_record_check" {{ old('context', request('context')) === 'landlord_criminal_record_check' ? 'selected' : '' }}>
+            Landlord &mdash; Criminal Record Check Acknowledgement
+          </option>
           {{-- add/update by tanmay das 29-09-26 --}}
           <option value="landlord_contact_request" {{ old('context', request('context')) === 'landlord_contact_request' ? 'selected' : '' }}>
             Landlord &mdash; Contact Info Request Consent

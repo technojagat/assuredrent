@@ -323,7 +323,7 @@
               <div class="applicant-body">
                 {{-- ===== screening: 2x2 tiles ===== --}}
                 <div class="applicant-section-title">Screening</div>
-                <div class="screen-grid">
+                <div class="screen-grid screen-grid-3">
                   <div class="screen-tile">
                     <div class="screen-tile-label">Background Check</div>
                     <div class="screen-tile-value">
@@ -383,6 +383,56 @@
                     </div>
                   </div>
 
+                  {{-- add/update by tanmay das 11-12-26: Canadian Criminal Record Check tile (Credibled). Not requested ->
+                       consent (if needed) + level modal -> Stripe; once paid the button opens the status/result page. --}}
+                  @php
+                    $crcCheck = $crcChecks->get($row->app_id);
+                    [$crcBadge, $crcText] = \App\Models\CriminalRecordCheck::badgeFor($crcCheck);
+                    $crcActive = $crcCheck && $crcCheck->blocksNewRequest();
+                    $crcAvailable = collect($crcQuotes)->contains(fn ($q) => $q['base_cents'] > 0);
+                    if ($crcActive && $crcCheck->isComplete()) {
+                        [$crcBtnClass, $crcBtnIcon, $crcBtnLabel] = [$crcCheck->credibled_result === 'Review' ? 'btn-danger' : 'btn-success', 'fa-file-alt', 'Criminal Record Check Completed — view result'];
+                    } elseif ($crcActive && $crcCheck->isSubmissionFailed()) {
+                        [$crcBtnClass, $crcBtnIcon, $crcBtnLabel] = ['btn-danger', 'fa-exclamation-triangle', 'Criminal Record Check — our team is following up'];
+                    } elseif ($crcActive) {
+                        [$crcBtnClass, $crcBtnIcon, $crcBtnLabel] = ['btn-warning', 'fa-hourglass-half', 'Criminal Record Check in progress — view status'];
+                    } else {
+                        [$crcBtnClass, $crcBtnIcon, $crcBtnLabel] = ['btn-primary', 'fa-fingerprint', 'Request Canadian Criminal Record Check'];
+                    }
+                  @endphp
+                  <div class="screen-tile">
+                    <div class="screen-tile-label" title="Canadian Criminal Record Check">Canadian Criminal Record Check</div>
+                    <div class="screen-tile-value">
+                      <span class="badge badge-{{ $crcBadge }}">{{ $crcText }}</span>
+                      @if($crcActive)
+                      <a href="{{ route('landlord.applications.criminal.show', $row->app_id) }}"
+                        class="btn btn-sm {{ $crcBtnClass }} btn-compact"
+                        data-toggle="tooltip" data-placement="top" title="{{ $crcBtnLabel }}" aria-label="{{ $crcBtnLabel }}">
+                        <i class="fas {{ $crcBtnIcon }}" aria-hidden="true"></i>
+                      </a>
+                      @elseif($crcAvailable)
+                      <button type="button" class="btn btn-sm btn-primary btn-compact js-crc-trigger"
+                        data-app-id="{{ $row->app_id }}"
+                        data-app-ref="{{ $row->application_id ?? '#' . $row->app_id }}"
+                        data-tenant-name="{{ $row->tenant_name }}"
+                        data-ack-needed="{{ in_array($row->app_id, $crcAckNeededAppIds) ? '1' : '0' }}"
+                        data-toggle="tooltip" data-placement="top"
+                        title="{{ $crcBtnLabel }}" aria-label="{{ $crcBtnLabel }}" aria-haspopup="dialog">
+                        <i class="fas fa-fingerprint" aria-hidden="true"></i>
+                      </button>
+                      @else
+                      <span class="d-inline-block" tabindex="0" data-toggle="tooltip" data-placement="top" title="Criminal record checks are not available yet">
+                        <button type="button" class="btn btn-sm btn-primary btn-compact" disabled aria-label="Criminal record checks are not available yet" style="pointer-events:none;">
+                          <i class="fas fa-fingerprint" aria-hidden="true"></i>
+                        </button>
+                      </span>
+                      @endif
+                    </div>
+                  </div>
+                </div>
+
+                {{-- remaining screening tiles keep the 2-column grid --}}
+                <div class="screen-grid">
                   <div class="screen-tile">
                     <div class="screen-tile-label">Credit Score</div>
                     <div class="screen-tile-value">
@@ -1111,6 +1161,157 @@
 ])
 @endif
 
+{{-- add/update by tanmay das 11-12-26: Canadian Criminal Record Check -- one shared level modal (+ consent modal when the
+     clicked application still needs it). The trigger's data-app-id picks the application; the server re-checks the
+     consent, the level and the price, and the tenant's email never appears on this page. --}}
+@php
+  $crcLevels = [
+    'basic' => [
+      'title' => 'Basic Canadian Criminal Record Check', 'tag' => 'Level 1', 'short' => 'Basic',
+      'items' => [
+        ['ok', 'Searches the standard federal database'],
+        ['ok', 'Verifies disclosed convictions'],
+        ['no', 'Does not include current charges or warrants'],
+      ],
+    ],
+    'enhanced' => [
+      'title' => 'Enhanced Canadian Criminal Record Check', 'tag' => 'Level 2', 'short' => 'Enhanced', 'recommended' => true,
+      'items' => [
+        ['ok', 'Includes everything in Basic'],
+        ['ok', 'Current charges & outstanding warrants'],
+        ['ok', 'Validates other court cases (e.g., conditional/unconditional releases within the disclosure period)'],
+      ],
+    ],
+  ];
+  $crcDefault = ($crcQuotes['enhanced']['base_cents'] ?? 0) > 0 ? 'enhanced' : 'basic';
+@endphp
+<style>
+  #crcLevelModal .modal-content { border: none; border-radius: 16px; overflow: hidden; }
+  #crcLevelModal .modal-header { background: #1C2E4A; color: #fff; border-bottom: none; padding: 1.1rem 1.4rem; }
+  #crcLevelModal .modal-header .close { color: #fff; opacity: .85; text-shadow: none; }
+  #crcLevelModal .modal-title { font-size: 19px; font-weight: 600; }
+  #crcLevelModal .crc-sub { font-size: 14px; color: #d6dde8; margin-top: .15rem; }
+  #crcLevelModal .modal-body { padding: 1.2rem 1.4rem .6rem; font-size: 15px; color: #1C2E4A; }
+  #crcLevelModal fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  #crcLevelModal .crc-options { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
+  @media (max-width: 575.98px) { #crcLevelModal .crc-options { grid-template-columns: 1fr; } }
+  #crcLevelModal .crc-option { position: relative; display: block; margin: 0; cursor: pointer; }
+  #crcLevelModal .crc-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  #crcLevelModal .crc-card { height: 100%; border: 2px solid #dfe5ec; border-radius: 12px; padding: .95rem 1rem; background: #fff; transition: border-color .15s, box-shadow .15s; }
+  #crcLevelModal .crc-option:hover .crc-card { border-color: #9fb3c8; }
+  #crcLevelModal .crc-option input:checked + .crc-card { border-color: #00695a; box-shadow: 0 0 0 3px rgba(0, 105, 90, .15); background: #f5fbfa; }
+  #crcLevelModal .crc-option input:focus-visible + .crc-card { outline: 3px solid rgba(0, 105, 90, .45); outline-offset: 2px; }
+  #crcLevelModal .crc-option input:disabled + .crc-card { opacity: .55; cursor: not-allowed; }
+  #crcLevelModal .crc-card-head { display: flex; align-items: flex-start; gap: .6rem; }
+  #crcLevelModal .crc-radio { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 2px; border: 2px solid #5f6b7a; border-radius: 50%; position: relative; }
+  #crcLevelModal .crc-option input:checked + .crc-card .crc-radio { border-color: #00695a; }
+  #crcLevelModal .crc-option input:checked + .crc-card .crc-radio::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #00695a; }
+  #crcLevelModal .crc-name { font-weight: 700; font-size: 15px; line-height: 1.3; }
+  #crcLevelModal .crc-tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: #475569; margin-right: .35rem; }
+  #crcLevelModal .crc-rec { display: inline-block; font-size: 12px; font-weight: 700; color: #fff; background: #c77700; border-radius: 10px; padding: 0 .5rem; }
+  #crcLevelModal .crc-price { margin: .55rem 0 .5rem 1.85rem; }
+  #crcLevelModal .crc-price strong { font-size: 22px; }
+  #crcLevelModal .crc-price small { display: block; color: #475569; font-size: 13px; }
+  #crcLevelModal .crc-list { list-style: none; padding: 0; margin: 0 0 0 1.85rem; font-size: 14px; }
+  #crcLevelModal .crc-list li { display: flex; gap: .45rem; margin-bottom: .3rem; line-height: 1.35; }
+  #crcLevelModal .crc-list .fa-check { color: #00695a; margin-top: 3px; }
+  #crcLevelModal .crc-list .fa-times { color: #b42318; margin-top: 3px; }
+  #crcLevelModal .crc-list .is-no { color: #7a2e26; }
+  #crcLevelModal .crc-note { font-size: 13px; color: #475569; margin: .9rem 0 0; }
+  #crcLevelModal .modal-footer { border-top: 1px solid #eef1f4; padding: .85rem 1.4rem 1.1rem; }
+  #crcLevelModal .btn-crc-cancel { background: #d6d6d4; color: #1C2E4A; border: none; border-radius: 24px; padding: .5rem 1.2rem; font-weight: 500; }
+  #crcLevelModal .btn-crc-go { background: #1C2E4A; color: #fff; border: none; border-radius: 24px; padding: .5rem 1.4rem; font-weight: 600; }
+  #crcLevelModal .btn-crc-go:hover, #crcLevelModal .btn-crc-go:focus { background: #2A4368; color: #fff; }
+  #crcLevelModal .btn-crc-go:focus, #crcLevelModal .btn-crc-cancel:focus { box-shadow: 0 0 0 4px rgba(0, 206, 168, .35); }
+  @media (prefers-reduced-motion: reduce) { #crcLevelModal .crc-card { transition: none; } }
+</style>
+
+<form id="crcPayForm" method="POST" action="{{ route('landlord.applications.criminal.pay', ['application' => '__APP_ID__']) }}">
+  @csrf
+</form>
+
+<div class="modal fade" id="crcLevelModal" tabindex="-1" role="dialog" aria-labelledby="crcLevelModalTitle" aria-describedby="crcLevelModalSub" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title" id="crcLevelModalTitle"><i class="fas fa-fingerprint mr-2" aria-hidden="true"></i>Canadian Criminal Record Check</h5>
+          <div class="crc-sub" id="crcLevelModalSub">Choose the check for <span class="js-crc-tenant">this tenant</span> (application <span class="js-crc-appref"></span>).</div>
+        </div>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="modal-body">
+        <fieldset>
+          <legend class="sr-only">Check level</legend>
+          <div class="crc-options">
+            @foreach($crcLevels as $lvl => $info)
+              @php $q = $crcQuotes[$lvl]; $enabled = $q['base_cents'] > 0; @endphp
+              <label class="crc-option">
+                <input type="radio" name="level" value="{{ $lvl }}" form="crcPayForm" class="js-crc-level"
+                  data-short="{{ $info['short'] }}" data-total="{{ number_format($q['total_cents'] / 100, 2) }}"
+                  {{ $enabled ? '' : 'disabled' }} {{ $enabled && $lvl === $crcDefault ? 'checked' : '' }}
+                  aria-describedby="crc-{{ $lvl }}-price">
+                <span class="crc-card">
+                  <span class="crc-card-head">
+                    <span class="crc-radio" aria-hidden="true"></span>
+                    <span>
+                      <span class="crc-tag">{{ $info['tag'] }}</span>@if(!empty($info['recommended']))<span class="crc-rec">Recommended</span>@endif
+                      <span class="crc-name d-block">{{ $info['title'] }}</span>
+                    </span>
+                  </span>
+                  <span class="crc-price d-block" id="crc-{{ $lvl }}-price">
+                    @if($enabled)
+                      <strong>${{ number_format($q['base_cents'] / 100, 2) }}</strong>
+                      <small>
+                        @if($q['tax_cents'] > 0)
+                          + {{ implode(' + ', $q['tax_parts']) }} = ${{ number_format($q['total_cents'] / 100, 2) }} total
+                        @else
+                          ${{ number_format($q['total_cents'] / 100, 2) }} total
+                        @endif
+                      </small>
+                    @else
+                      <small>Not available</small>
+                    @endif
+                  </span>
+                  <ul class="crc-list">
+                    @foreach($info['items'] as [$kind, $text])
+                      <li class="{{ $kind === 'no' ? 'is-no' : '' }}">
+                        <i class="fas {{ $kind === 'no' ? 'fa-times' : 'fa-check' }}" aria-hidden="true"></i>
+                        <span><span class="sr-only">{{ $kind === 'no' ? 'Not included:' : 'Included:' }}</span> {{ $text }}</span>
+                      </li>
+                    @endforeach
+                  </ul>
+                </span>
+              </label>
+            @endforeach
+          </div>
+        </fieldset>
+        <p class="crc-note">
+          <i class="fas fa-lock mr-1" aria-hidden="true"></i>
+          After payment the tenant gets a secure link by email to give consent and complete the check. You can follow its
+          status on this card, and the AssuredRent team will respond within 72 hours.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-crc-cancel" data-dismiss="modal">Cancel</button>
+        <button type="submit" form="crcPayForm" class="btn btn-crc-go js-crc-submit">Continue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if($crcAckItems->isNotEmpty())
+@include('partials.required-documents-modal', [
+    'requiredDocuments' => $crcAckItems,
+    'formId' => 'crcPayForm',
+    'modalId' => 'crcAckModal',
+    'title' => 'Accept Terms & Conditions',
+    'introText' => 'Please read and accept the following before you can request a Canadian Criminal Record Check for this application.',
+    'dismissible' => true,
+    'googleStyle' => true,
+])
+@endif
+
 {{-- add/update by tanmay das 29-09-26: "Request for Contact info" consent (admin/acknowledgement-details
      -> Landlord -> Contact Info Request Consent). Same pattern as the two modals above. --}}
 @if($contactAckItems->isNotEmpty())
@@ -1155,6 +1356,65 @@
     wireAckModal('bgCheckAckDashForm', 'bgCheckAckModalAcceptBtn', '.js-bg-check-ack-trigger');
     wireAckModal('ivCheckAckDashForm', 'ivCheckAckModalAcceptBtn', '.js-iv-ack-trigger');
     wireAckModal('contactReqAckForm', 'contactReqAckModalAcceptBtn', '.js-contact-ack-trigger'); // add/update by tanmay das 29-09-26
+
+    // add/update by tanmay das 11-12-26: Canadian Criminal Record Check -- consent first (when needed), then the level
+    // modal; the confirm button always names the chosen level and the exact amount Stripe will charge.
+    (function () {
+      var form = document.getElementById('crcPayForm');
+      if (!form) return;
+      var actionTemplate = form.getAttribute('action');
+      var submitBtn = document.querySelector('.js-crc-submit');
+      var radios = Array.prototype.slice.call(document.querySelectorAll('.js-crc-level'));
+      var openAfterAck = false;
+
+      function syncLabel() {
+        var picked = radios.filter(function (r) { return r.checked; })[0];
+        submitBtn.disabled = !picked;
+        submitBtn.textContent = picked
+          ? 'Continue with ' + picked.getAttribute('data-short') + ' Check — $' + picked.getAttribute('data-total')
+          : 'Choose a check level';
+      }
+      radios.forEach(function (r) { r.addEventListener('change', syncLabel); });
+      syncLabel();
+
+      function openLevelModal() {
+        $('#crcLevelModal').modal('show');
+      }
+
+      document.querySelectorAll('.js-crc-trigger').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          form.setAttribute('action', actionTemplate.replace('__APP_ID__', btn.getAttribute('data-app-id')));
+          document.querySelectorAll('.js-crc-tenant').forEach(function (el) { el.textContent = btn.getAttribute('data-tenant-name') || 'this tenant'; });
+          document.querySelectorAll('.js-crc-appref').forEach(function (el) { el.textContent = btn.getAttribute('data-app-ref') || ''; });
+          $(btn).tooltip('hide');
+          if (btn.getAttribute('data-ack-needed') === '1' && document.getElementById('crcAckModal')) {
+            openAfterAck = false;
+            $('#crcAckModal').modal('show');
+          } else {
+            openLevelModal();
+          }
+        });
+      });
+
+      var ackAccept = document.getElementById('crcAckModalAcceptBtn');
+      if (ackAccept) {
+        // the partial's Accept button only closes the dialog; the accepted ids travel with crcPayForm (hidden input)
+        ackAccept.addEventListener('click', function () { openAfterAck = true; });
+        $('#crcAckModal').on('hidden.bs.modal', function () {
+          if (openAfterAck) { openAfterAck = false; openLevelModal(); }
+        });
+      }
+
+      $('#crcLevelModal').on('shown.bs.modal', function () {
+        var picked = radios.filter(function (r) { return r.checked; })[0] || radios.filter(function (r) { return !r.disabled; })[0];
+        if (picked) picked.focus();
+      });
+
+      form.addEventListener('submit', function () {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1" aria-hidden="true"></i> Redirecting to secure payment…';
+      });
+    })();
 
     // add/update by tanmay das 06-10-26: Generate Agreement No. modal -- point it at the clicked card
     (function () {

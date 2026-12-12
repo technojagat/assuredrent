@@ -31,7 +31,7 @@ class AdminPaymentController extends Controller
         $year     = $request->integer('year');
         $status   = $request->input('status');
         $invQ     = trim((string) $request->input('invoice_search', '')); // NEW
-        $type     = in_array($request->input('type'), ['background_check', 'income_verification'], true) ? $request->input('type') : null;
+        $type     = in_array($request->input('type'), ['background_check', 'income_verification', 'criminal_record_check'], true) ? $request->input('type') : null;
 
         // add/update by tanmay das 31-07-26: builds a normalized query over either the
         // background-check or income-verification payment table, filtered identically,
@@ -96,20 +96,26 @@ class AdminPaymentController extends Controller
         $bc = $buildQuery('background_check_payments', 'background_check', 'NULL');
         $iv = $buildQuery('income_verification_payments', 'income_verification', 'p.income_verification_id');
 
+        // add/update by tanmay das 11-12-26: criminal record checks (same payment column names)
+        $crc = $buildQuery('criminal_record_checks', 'criminal_record_check', 'NULL');
+
         $union = match ($type) {
-            'background_check'    => $bc,
-            'income_verification' => $iv,
-            default                => $bc->unionAll($iv),
+            'background_check'      => $bc,
+            'income_verification'   => $iv,
+            'criminal_record_check' => $crc,
+            default                 => $bc->unionAll($iv)->unionAll($crc),
         };
 
         // add/update by tanmay das 19-10-26: per-tab counts for the type tabs, honouring every other filter.
         // Counted through fromSub() because the select carries a binding (the type label).
         $bcCount = DB::query()->fromSub($buildQuery('background_check_payments', 'background_check', 'NULL'), 'x')->count();
         $ivCount = DB::query()->fromSub($buildQuery('income_verification_payments', 'income_verification', 'p.income_verification_id'), 'x')->count();
+        $crcCount = DB::query()->fromSub($buildQuery('criminal_record_checks', 'criminal_record_check', 'NULL'), 'x')->count(); // add/update by tanmay das 11-12-26
         $typeCounts = [
-            'all'                 => $bcCount + $ivCount,
-            'background_check'    => $bcCount,
-            'income_verification' => $ivCount,
+            'all'                   => $bcCount + $ivCount + $crcCount,
+            'background_check'      => $bcCount,
+            'income_verification'   => $ivCount,
+            'criminal_record_check' => $crcCount,
         ];
 
         $payments = $union->orderByDesc('txn_date')->orderByDesc('id')->paginate(25)->appends($request->query());
@@ -134,6 +140,11 @@ class AdminPaymentController extends Controller
             ->selectRaw('YEAR(COALESCE(paid_at, created_at)) as y')->pluck('y')
             ->merge(
                 DB::table('income_verification_payments')->whereNull('deleted_at')
+                    ->selectRaw('YEAR(COALESCE(paid_at, created_at)) as y')->pluck('y')
+            )
+            // add/update by tanmay das 11-12-26
+            ->merge(
+                DB::table('criminal_record_checks')->whereNull('deleted_at')
                     ->selectRaw('YEAR(COALESCE(paid_at, created_at)) as y')->pluck('y')
             )
             ->filter()

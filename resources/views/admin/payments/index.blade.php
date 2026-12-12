@@ -88,6 +88,7 @@
         ''                    => ['All',                 'fas fa-list',               'secondary', 'all'],
         'background_check'    => ['Background Check',    'fas fa-user-shield',        'info',      'background_check'],
         'income_verification' => ['Income Verification', 'fas fa-money-check-alt',    'dark',      'income_verification'],
+        'criminal_record_check' => ['Criminal Record Check', 'fas fa-fingerprint',     'danger',    'criminal_record_check'], // add/update by tanmay das 11-12-26
       ];
     @endphp
     <div class="card-body pb-0">
@@ -128,6 +129,7 @@
                    not an Eloquent model — see AdminPaymentController::index(). --}}
               @php
                 $isIncomeVerification = $p->payment_type === 'income_verification';
+                $isCriminalCheck = $p->payment_type === 'criminal_record_check'; // add/update by tanmay das 11-12-26
 
                 // add/update by tanmay das 29-08-26: "29 Aug 2026, 4:34 P.M." instead of Carbon's
                 // toDayDateTimeString() ("Sat, Aug 29, 2026 6:04 AM"). Same wording the landlord
@@ -140,7 +142,9 @@
               <tr>
                 <td class="text-nowrap">{{ $txnAtLabel }}</td>
                 <td>
-                  @if($isIncomeVerification)
+                  @if($isCriminalCheck)
+                    <span class="badge badge-danger">Criminal Record Check</span>
+                  @elseif($isIncomeVerification)
                     <span class="badge badge-dark">Income Verification</span>
                   @else
                     <span class="badge badge-info">Background Check</span>
@@ -181,7 +185,12 @@
                 <td>{{ $p->client_ip }}</td>
                 <td class="text-right pr-3">
                   {{-- add/update by tanmay das 31-07-26: icon-only View Details --}}
-                  @if($isIncomeVerification)
+                  @if($isCriminalCheck)
+                    <a href="{{ route('admin.payments.criminal.show', $p->id) }}" class="btn btn-sm btn-outline-secondary btn-compact"
+                       data-toggle="tooltip" data-placement="top" title="View Details">
+                      <i class="far fa-eye"></i>
+                    </a>
+                  @elseif($isIncomeVerification)
                     <a href="{{ route('admin.payments.income.show', $p->id) }}" class="btn btn-sm btn-outline-secondary btn-compact"
                        data-toggle="tooltip" data-placement="top" title="View Details">
                       <i class="far fa-eye"></i>
@@ -194,7 +203,7 @@
                   @endif
 
                   {{-- add/update by tanmay das 31-07-26: invoice icon, shown only for succeeded transactions --}}
-                  @if($p->status === 'succeeded')
+                  @if($p->status === 'succeeded' && !$isCriminalCheck)
                     @if($isIncomeVerification)
                       <a href="{{ route('admin.income_verifications.invoice', $p->income_verification_id) }}" class="btn btn-sm btn-secondary btn-compact"
                          data-toggle="tooltip" data-placement="top" title="View Invoice">

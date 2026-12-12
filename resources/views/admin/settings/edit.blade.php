@@ -305,6 +305,36 @@
               </small>
             </div>
           </div>
+
+          {{-- add/update by tanmay das 11-12-26: Canadian Criminal Record Check (Credibled). The AssuredRent price is what
+               the landlord sees and pays (plus tax); the Credibled cost is internal, stored on each check for records. --}}
+          <h6 class="mt-3 mb-1 font-weight-bold">Canadian Criminal Record Check</h6>
+          <p class="text-muted small mb-2">
+            Landlords only ever see the AssuredRent price. Set a price above 0.00 to enable that level; the Credibled cost is
+            for your records (margin) and is never shown to landlords. Amounts are before tax.
+          </p>
+          @php
+            $crcFields = [
+              'CRC_BASIC_AMOUNT_CENTS'            => ['Basic Check — AssuredRent Price', 'Charged to the landlord'],
+              'CRC_ENHANCED_AMOUNT_CENTS'         => ['Enhanced Check — AssuredRent Price', 'Charged to the landlord'],
+              'CRC_BASIC_CREDIBLED_COST_CENTS'    => ['Basic Check — Credibled Cost', 'Internal cost, records only'],
+              'CRC_ENHANCED_CREDIBLED_COST_CENTS' => ['Enhanced Check — Credibled Cost', 'Internal cost, records only'],
+            ];
+          @endphp
+          <div class="form-row">
+            @foreach($crcFields as $crcKey => [$crcLabel, $crcHelp])
+            <div class="form-group col-md-3">
+              <label for="{{ $crcKey }}">
+                {{ $crcLabel }}
+                <span class="text-muted small d-block">{{ $crcHelp }}</span>
+              </label>
+              <input id="{{ $crcKey }}" name="{{ $crcKey }}" type="number" step="0.01" min="0" class="form-control"
+                     placeholder="e.g. 49.99"
+                     value="{{ old($crcKey, $crcFees[$crcKey] ?? '0.00') }}">
+              @error($crcKey)<div class="text-danger small">{{ $message }}</div>@enderror
+            </div>
+            @endforeach
+          </div>
         </div>
 
         {{-- Invoice Text --}}

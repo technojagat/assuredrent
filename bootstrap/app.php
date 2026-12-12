@@ -40,6 +40,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // add/update by tanmay das 01-08-26: applied to every web request (not just a
         // specific route group) so a newly-enabled maintenance mode can't be bypassed by
         // a route someone forgot to tag -- the allow-list lives inside the middleware itself.
+        // add/update by tanmay das 11-12-26: server-to-server webhooks cannot send a CSRF token
+        // (Laravel 12 uses this list; app/Http/Middleware/VerifyCsrfToken.php is not registered)
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/credibled',
+            // add/update by tanmay das 11-12-26: Stripe webhooks (was only listed in the unregistered VerifyCsrfToken.php)
+            'stripe/webhook/*',
+        ]);
+
         $middleware->web(append: [
             \App\Http\Middleware\CheckMaintenanceMode::class,
             // add/update by tanmay das 24-10-26: queue + scheduler from site traffic (no SSH / cron on the live server)
@@ -56,6 +64,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $schedule->command('income-verification:sync')
             ->everyMinute()
+            ->withoutOverlapping();
+
+        // add/update by tanmay das 11-12-26: criminal record checks -- unfinished payments, webhook backlog, Credibled status
+        $schedule->command('criminal-record-check:sync')
+            ->everyFifteenMinutes()
             ->withoutOverlapping();
     })
     ->withExceptions(function (Exceptions $exceptions): void {

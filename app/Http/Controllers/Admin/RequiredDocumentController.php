@@ -23,6 +23,7 @@ class RequiredDocumentController extends Controller
         $incomeVerificationDocs = RequiredDocument::forContext(RequiredDocument::CONTEXT_LANDLORD_INCOME_VERIFICATION)->ordered()->get();
         $kycDocs = RequiredDocument::forContext(RequiredDocument::CONTEXT_TENANT_KYC_VERIFICATION)->ordered()->get();
         $landlordKycDocs = RequiredDocument::forContext(RequiredDocument::CONTEXT_LANDLORD_KYC_VERIFICATION)->ordered()->get(); // add/update by tanmay das 30-11-26
+        $criminalCheckDocs = RequiredDocument::forContext(RequiredDocument::CONTEXT_LANDLORD_CRIMINAL_RECORD_CHECK)->ordered()->get(); // add/update by tanmay das 11-12-26
         // add/update by tanmay das 29-09-26
         $contactRequestDocs = RequiredDocument::forContext(RequiredDocument::CONTEXT_LANDLORD_CONTACT_REQUEST)->ordered()->get();
         $inspectionConsentDocs = RequiredDocument::forContext(RequiredDocument::CONTEXT_TENANT_INSPECTION_REPORT)->ordered()->get(); // add/update by tanmay das 06-10-26
@@ -31,7 +32,7 @@ class RequiredDocumentController extends Controller
         // province, uploaded via Admin\ProvinceLeaseFormController.
         $provinces = Province::orderBy('name')->get();
 
-        return view('admin.required_documents.index', compact('landlordDocs', 'tenantDocs', 'tenantConsents', 'backgroundCheckDocs', 'incomeVerificationDocs', 'kycDocs', 'landlordKycDocs', 'provinces', 'contactRequestDocs', 'inspectionConsentDocs'));
+        return view('admin.required_documents.index', compact('landlordDocs', 'tenantDocs', 'tenantConsents', 'backgroundCheckDocs', 'incomeVerificationDocs', 'kycDocs', 'landlordKycDocs', 'provinces', 'contactRequestDocs', 'inspectionConsentDocs', 'criminalCheckDocs'));
     }
 
     public function create()
@@ -95,6 +96,7 @@ class RequiredDocumentController extends Controller
             RequiredDocument::CONTEXT_LANDLORD_KYC_VERIFICATION, // add/update by tanmay das 30-11-26
             RequiredDocument::CONTEXT_LANDLORD_CONTACT_REQUEST, // add/update by tanmay das 29-09-26
             RequiredDocument::CONTEXT_TENANT_INSPECTION_REPORT, // add/update by tanmay das 06-10-26
+            RequiredDocument::CONTEXT_LANDLORD_CRIMINAL_RECORD_CHECK, // add/update by tanmay das 11-12-26
         ];
     }
 

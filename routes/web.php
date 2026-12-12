@@ -366,6 +366,9 @@ Route::middleware(['auth', 'role:landlord', 'landlord.approved', 'prevent.back.h
             ->name('financial.payments.index');
         Route::get('/payments/financial/{payment}/invoice', [IncomeVerificationPaymentController::class, 'invoice'])
             ->name('financial.payments.invoice.show');
+        // add/update by tanmay das 11-12-26: criminal record check invoice
+        Route::get('/payments/criminal-record-check/{check}/invoice', [\App\Http\Controllers\Landlord\CriminalRecordCheckController::class, 'invoice'])
+            ->name('criminal.payments.invoice.show');
 
         // add/update by tanmay das 30-11-26: Create Property & all transactional landlord actions require approved Didit KYC
         Route::middleware('landlord.kyc')->group(function () {
@@ -525,6 +528,24 @@ Route::middleware(['auth', 'role:landlord', 'landlord.approved', 'prevent.back.h
 
             Route::get('/applications/{application}/financial-check/pay/cancel', [IncomeVerificationPaymentController::class, 'cancel'])
                 ->name('applications.financial.pay.cancel');
+
+            // add/update by tanmay das 11-12-26: Canadian Criminal Record Check (Credibled) -- level + consent -> Stripe ->
+            // success redirect fulfils the check; status page with refresh and the PDF report (proxied)
+            Route::post('/applications/{application}/criminal-record-check/pay', [\App\Http\Controllers\Landlord\CriminalRecordCheckController::class, 'createCheckout'])
+                ->middleware('throttle:6,1')
+                ->name('applications.criminal.pay');
+            Route::get('/applications/{application}/criminal-record-check/pay/success', [\App\Http\Controllers\Landlord\CriminalRecordCheckController::class, 'success'])
+                ->name('applications.criminal.pay.success');
+            Route::get('/applications/{application}/criminal-record-check/pay/cancel', [\App\Http\Controllers\Landlord\CriminalRecordCheckController::class, 'cancel'])
+                ->name('applications.criminal.pay.cancel');
+            Route::get('/applications/{application}/criminal-record-check', [\App\Http\Controllers\Landlord\CriminalRecordCheckController::class, 'show'])
+                ->name('applications.criminal.show');
+            Route::post('/applications/{application}/criminal-record-check/refresh', [\App\Http\Controllers\Landlord\CriminalRecordCheckController::class, 'refresh'])
+                ->middleware('throttle:10,1')
+                ->name('applications.criminal.refresh');
+            Route::get('/applications/{application}/criminal-record-check/report.pdf', [\App\Http\Controllers\Landlord\CriminalRecordCheckController::class, 'pdf'])
+                ->middleware('throttle:10,1')
+                ->name('applications.criminal.pdf');
         });
 
         // Show property (placed after /properties/create and constrained to numeric IDs)
@@ -716,6 +737,11 @@ Route::prefix('tickets')->middleware(['auth', 'account.approved', 'prevent.back.
 Route::post('/stripe/webhook/background-check', [BackgroundCheckPaymentController::class, 'webhook'])
     ->name('stripe.webhook.background-check');
 
+// add/update by tanmay das 11-12-26: Credibled background check webhook (public, no auth; CSRF exempted in
+// bootstrap/app.php, signature checked in the controller)
+Route::post('/webhooks/credibled', \App\Http\Controllers\Webhooks\CredibledWebhookController::class)
+    ->name('webhooks.credibled');
+
 /*
 |--------------------------------------------------------------------------
 | Admin Routes (Role Protected)
@@ -771,6 +797,20 @@ Route::prefix('admin')
         Route::post('/system-users', [\App\Http\Controllers\Admin\SystemUserController::class, 'store'])->name('admin.system-users.store');
         Route::get('/system-users/{user}/edit', [\App\Http\Controllers\Admin\SystemUserController::class, 'edit'])->name('admin.system-users.edit');
         Route::put('/system-users/{user}', [\App\Http\Controllers\Admin\SystemUserController::class, 'update'])->name('admin.system-users.update');
+        // add/update by tanmay das 11-12-26: database migration runner (Super Admin only via AdminAccess::SUPER_ONLY
+        // + controller check; no sidebar link, open by direct URL). Runs one migration file per request, never rollback.
+        Route::prefix('system/migrations')->name('admin.system.migrations.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Admin\MigrationRunnerController::class, 'index'])->name('index');
+            Route::post('/preview', [\App\Http\Controllers\Admin\MigrationRunnerController::class, 'preview'])
+                ->middleware('throttle:30,1,migrations-preview')->name('preview');
+            Route::post('/run', [\App\Http\Controllers\Admin\MigrationRunnerController::class, 'run'])
+                ->middleware('throttle:10,1,migrations-run')->name('run');
+            // add/update by tanmay das 11-12-26: record as ran without executing (DB built from an SQL dump)
+            Route::post('/mark-ran', [\App\Http\Controllers\Admin\MigrationRunnerController::class, 'markRan'])
+                ->middleware('throttle:30,1,migrations-mark')->name('mark-ran');
+            Route::post('/mark-all-applied', [\App\Http\Controllers\Admin\MigrationRunnerController::class, 'markAllApplied'])
+                ->middleware('throttle:5,1,migrations-mark-all')->name('mark-all-applied');
+        });
         // a panel user whose role allows no page at all lands here
         Route::view('/no-access', 'admin.no-access')->name('admin.no-access');
 
@@ -893,6 +933,20 @@ Route::prefix('admin')
         // add/update by tanmay das 31-07-26
         Route::get('/payments/income-verification/{payment}', [AdminPaymentController::class, 'showIncomeVerification'])
             ->name('admin.payments.income.show');
+        // add/update by tanmay das 11-12-26: criminal record check payment detail
+        Route::get('/payments/criminal-record-check/{check}', [\App\Http\Controllers\Admin\CriminalRecordCheckController::class, 'paymentShow'])
+            ->name('admin.payments.criminal.show');
+
+        // add/update by tanmay das 11-12-26: Canadian Criminal Record Checks (Credibled) -- list, detail, status refresh,
+        // retry a paid check that failed to reach Credibled
+        Route::get('/criminal-record-checks', [\App\Http\Controllers\Admin\CriminalRecordCheckController::class, 'index'])
+            ->name('admin.criminal_record_checks.index');
+        Route::get('/criminal-record-checks/{check}', [\App\Http\Controllers\Admin\CriminalRecordCheckController::class, 'show'])
+            ->name('admin.criminal_record_checks.show');
+        Route::post('/criminal-record-checks/{check}/refresh', [\App\Http\Controllers\Admin\CriminalRecordCheckController::class, 'refresh'])
+            ->name('admin.criminal_record_checks.refresh');
+        Route::post('/criminal-record-checks/{check}/retry', [\App\Http\Controllers\Admin\CriminalRecordCheckController::class, 'retry'])
+            ->name('admin.criminal_record_checks.retry');
 
         Route::get('/users/{user}/ratings', [UserRatingController::class, 'index'])
             ->name('admin.users.ratings.index');

@@ -137,6 +137,11 @@ class DashboardController extends Controller
                 ->where('landlord_background_check_status', 'pending')
                 ->count(),
             // still in progress -- not yet verified/failed/expired/cancelled
+            // add/update by tanmay das 11-12-26: paid criminal record checks not finished yet, per level
+            'crcBasicPending' => \App\Models\CriminalRecordCheck::pendingForAdmin()
+                ->where('level', \App\Models\CriminalRecordCheck::LEVEL_BASIC)->count(),
+            'crcEnhancedPending' => \App\Models\CriminalRecordCheck::pendingForAdmin()
+                ->where('level', \App\Models\CriminalRecordCheck::LEVEL_ENHANCED)->count(),
             'incomeVerificationPending' => DB::table('income_verifications')
                 ->whereIn('status', ['pending', 'email_sent', 'in_progress'])
                 ->whereNull('deleted_at')

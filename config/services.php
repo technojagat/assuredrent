@@ -87,6 +87,29 @@ return [
         ],
     ],
 
+    // Credibled - Canadian Criminal Record Check (X-API-Key auth; sb_ keys = sandbox)
+    'credibled' => [
+        'env'            => env('CREDIBLED_ENV', 'sandbox'),
+        'base_url'       => env('CREDIBLED_BASE_URL', 'https://api.credibled.com/api/external/v1/'),
+        'api_key'        => env('CREDIBLED_API_KEY'),
+        'webhook_secret' => env('CREDIBLED_WEBHOOK_SECRET'),
+        // add/update by tanmay das 11-12-26: HTTP timeout (seconds) for API calls
+        'timeout'        => (int) env('CREDIBLED_TIMEOUT', 20),
+        // add/update by tanmay das 11-12-26: check-type UUIDs for this Credibled account (env overridable)
+        'check_types'    => [
+            'basic'    => env('CREDIBLED_CHECK_TYPE_BASIC', 'f1bf3aa8-1cf1-463b-8756-ddcd9ffcba20'),
+            'enhanced' => env('CREDIBLED_CHECK_TYPE_ENHANCED', '2b1791bb-4823-4e90-8d4f-26f093535f65'),
+        ],
+    ],
+
+    // Certn - Canadian Criminal Record Check (OAuth client credentials)
+    'certn' => [
+        'env'           => env('CERTN_ENV', 'sandbox'),
+        'base_url'      => env('CERTN_BASE_URL'),
+        'client_id'     => env('CERTN_CLIENT_ID'),
+        'client_secret' => env('CERTN_CLIENT_SECRET'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

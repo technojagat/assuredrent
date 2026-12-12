@@ -173,6 +173,10 @@
               <a class="list-group-item list-group-item-action" data-toggle="list" href="#tab-iv-check" role="tab">
                 <i class="fas fa-file-invoice-dollar mr-2"></i> Income Verification Acknowledgement
               </a>
+              {{-- add/update by tanmay das 11-12-26 --}}
+              <a class="list-group-item list-group-item-action" data-toggle="list" href="#tab-crc-check" role="tab">
+                <i class="fas fa-fingerprint mr-2"></i> Criminal Record Check Acknowledgement
+              </a>
               {{-- add/update by tanmay das 29-09-26 --}}
               <a class="list-group-item list-group-item-action" data-toggle="list" href="#tab-contact-request" role="tab">
                 <i class="fas fa-address-card mr-2"></i> Contact Info Request Consent
@@ -248,6 +252,31 @@
 
                 <ul id="sortable-landlord_income_verification" class="list-group required-doc-sortable">
                   @forelse($incomeVerificationDocs as $doc)
+                    @include('admin.required_documents._item', ['doc' => $doc])
+                  @empty
+                    <li class="list-group-item text-muted text-center">No acknowledgement items yet.</li>
+                  @endforelse
+                </ul>
+              </div>
+
+              {{-- add/update by tanmay das 11-12-26: consent shown before a landlord pays for a Canadian Criminal Record Check --}}
+              <div class="tab-pane fade" id="tab-crc-check" role="tabpanel">
+                <p class="text-muted small mb-2">
+                  Shown as an "Accept Terms &amp; Conditions" popup when a landlord clicks the
+                  <strong>Canadian Criminal Record Check</strong> button on a tenant card (Applicants page), before the
+                  check level and payment step. The landlord must check every item and click Accept &mdash; enforced both
+                  in the popup and server-side. The acceptance is recorded once per application.
+                </p>
+                <div class="d-flex justify-content-end mb-2">
+                  <a href="{{ route('admin.required-documents.create', ['context' => 'landlord_criminal_record_check']) }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus-circle mr-1"></i> Add Item
+                  </a>
+                </div>
+
+                <p class="text-muted small mb-2">Drag <i class="fas fa-grip-vertical"></i> to reorder (top appears first).</p>
+
+                <ul id="sortable-landlord_criminal_record_check" class="list-group required-doc-sortable">
+                  @forelse($criminalCheckDocs as $doc)
                     @include('admin.required_documents._item', ['doc' => $doc])
                   @empty
                     <li class="list-group-item text-muted text-center">No acknowledgement items yet.</li>

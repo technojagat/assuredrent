@@ -22,6 +22,7 @@ class CheckMaintenanceMode
         'secret-admin/login',
         'api/*',
         'stripe/webhook/*',
+        'webhooks/*', // add/update by tanmay das 11-12-26: Credibled webhook
         'kyc/callback',
     ];
 

@@ -73,6 +73,10 @@ class BackgroundRunner
             if ($force || (now()->hour >= 9 && self::due('iv-reminders:' . now()->toDateString(), 2 * 86400))) {
                 $done['income-verification:send-reminders'] = self::command('income-verification:send-reminders');
             }
+            // add/update by tanmay das 11-12-26: criminal record checks (unfinished payments, webhook backlog, Credibled status)
+            if ($force || self::due('crc-sync', 900)) {
+                $done['criminal-record-check:sync'] = self::command('criminal-record-check:sync');
+            }
             // add/update by tanmay das 30-11-26: date of birth from Didit for older KYC rows, hourly, a few at a time
             if ($force || self::due('kyc-dob', 3600)) {
                 $done['kyc:backfill-dob'] = self::command('kyc:backfill-dob', ['--limit' => 10]);

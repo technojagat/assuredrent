@@ -179,6 +179,20 @@ class PropertyApplicationReviewController extends Controller
             $ivAckNeededAppIds = $eligible->diff($this->acknowledgedAppIds($eligible, RequiredDocument::CONTEXT_LANDLORD_INCOME_VERIFICATION))->values()->all();
         }
 
+        // add/update by tanmay das 11-12-26: Canadian Criminal Record Check -- latest check per application, the
+        // admin-managed consent (only for applications with no paid check that hasn't accepted it yet), and the
+        // per-level price quote for this property's province (same tax logic as checkout, so shown == charged).
+        $crcChecks = \App\Models\CriminalRecordCheck::latestForApplications($rows->pluck('app_id'), $landlordId);
+        $crcAckItems = RequiredDocument::forContext(RequiredDocument::CONTEXT_LANDLORD_CRIMINAL_RECORD_CHECK)->active()->ordered()->get();
+        $crcAckNeededAppIds = [];
+        if ($crcAckItems->isNotEmpty()) {
+            $eligible = $rows->filter(fn ($row) => !optional($crcChecks->get($row->app_id))->isPaid())->pluck('app_id');
+            $crcAckNeededAppIds = $eligible->diff($this->acknowledgedAppIds($eligible, RequiredDocument::CONTEXT_LANDLORD_CRIMINAL_RECORD_CHECK))->values()->all();
+        }
+        $crcQuotes = collect(\App\Models\CriminalRecordCheck::LEVELS)->mapWithKeys(fn ($level) => [
+            $level => \App\Services\CriminalRecordCheckService::quote($level, $property->property_state),
+        ])->all();
+
         // add/update by tanmay das 29-09-26: admin-managed consent for "Request for Contact info"
         $contactAckItems = RequiredDocument::forContext(RequiredDocument::CONTEXT_LANDLORD_CONTACT_REQUEST)->active()->ordered()->get();
 
@@ -214,7 +228,8 @@ class PropertyApplicationReviewController extends Controller
 
         return view('landlord.applications.applicants', compact(
             'property', 'applicants', 'bgAckItems', 'bgAckNeededAppIds', 'ivAckItems', 'ivAckNeededAppIds', 'contactAckItems',
-            'contactConsents', 'finalizedApp', 'finalizeLocked', 'finalizeLockReason', 'inspectionReady', 'inspectionUrl', 'agreementSends', 'propertyAgreementUrl', 'propertyAgreementName', 'propertyAgreementMissing'
+            'contactConsents', 'finalizedApp', 'finalizeLocked', 'finalizeLockReason', 'inspectionReady', 'inspectionUrl', 'agreementSends', 'propertyAgreementUrl', 'propertyAgreementName', 'propertyAgreementMissing',
+            'crcChecks', 'crcAckItems', 'crcAckNeededAppIds', 'crcQuotes' // add/update by tanmay das 11-12-26
         ));
     }
 

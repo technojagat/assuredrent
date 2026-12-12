@@ -14,7 +14,8 @@
 
     <tr>
       <td style="padding:12px;">
-        Tenant Income Verification Service Fee
+        {{-- add/update by tanmay das 11-12-26: $itemDescription lets other services (criminal record check) reuse this table --}}
+        {{ $itemDescription ?? 'Tenant Income Verification Service Fee' }}
         <br>
         <span style="color:#6b7280;font-size:13px;">
           Tenant: {{ $tenantName }}

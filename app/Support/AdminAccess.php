@@ -29,7 +29,8 @@ class AdminAccess
     public const ALWAYS_ALLOWED = ['admin.logout', 'admin.no-access'];
 
     /** Route-name prefixes only the Super Admin may open; never listed as permissions. */
-    public const SUPER_ONLY = ['admin.roles.', 'admin.system-users.'];
+    // add/update by tanmay das 11-12-26: admin.system. (database migration runner) is Super Admin only too
+    public const SUPER_ONLY = ['admin.roles.', 'admin.system-users.', 'admin.system.'];
 
     /**
      * Route-name prefix => sidebar menu, in sidebar order. Longest matching prefix wins, so more specific prefixes
@@ -55,6 +56,7 @@ class AdminAccess
         'admin.income_verifications.'   => 'Income Verification',
         'admin.financial.'              => 'Income Verification',
         'admin.inverite-diagnostics'    => 'Income Verification',
+        'admin.criminal_record_checks.' => 'Criminal Record Check', // add/update by tanmay das 11-12-26
         'admin.complaints.landlord.'    => 'Complaints',
         'admin.complaints.tenant.'      => 'Complaints',
         'admin.banners.'                => 'Banners',
@@ -72,7 +74,7 @@ class AdminAccess
     /** Menus in sidebar order (the role editor lists them this way). */
     public const MENU_ORDER = [
         'Dashboard', 'Banners', 'Notifications', 'Sponsors & Ads', 'Users', 'Landlord Properties', 'Property Applications', 'Tenant Profiles', 'Landlord Profiles',
-        'Tenant KYC', 'Background Check', 'Income Verification', 'Complaints', 'Support Tickets',
+        'Tenant KYC', 'Background Check', 'Income Verification', 'Criminal Record Check', 'Complaints', 'Support Tickets',
         'Billing & Payments', 'Helpful', 'Acknowledgement Details', 'Reference Relations', 'Legal Pages', 'Settings',
     ];
 

@@ -96,6 +96,22 @@
                             <div class="screen-tile-label">Income Verification</div>
                             <div class="screen-tile-value"><span class="badge badge-{{ $ivBadge }}">{{ $ivText }}</span></div>
                         </div>
+                        {{-- add/update by tanmay das 11-12-26: Canadian Criminal Record Check, read-only --}}
+                        @php
+                            $crcCheck = $crcChecks->get($row->app_id);
+                            [$crcBadge, $crcText] = \App\Models\CriminalRecordCheck::badgeFor($crcCheck);
+                        @endphp
+                        <div class="screen-tile">
+                            <div class="screen-tile-label" title="Canadian Criminal Record Check">Criminal Record Check</div>
+                            <div class="screen-tile-value">
+                                <span class="badge badge-{{ $crcBadge }}">{{ $crcText }}</span>
+                                @if($crcCheck && $crcCheck->isPaid() && \App\Support\AdminAccess::can('admin.criminal_record_checks.show'))
+                                    <a href="{{ route('admin.criminal_record_checks.show', $crcCheck) }}" class="btn btn-sm btn-outline-secondary btn-compact" title="View criminal record check" aria-label="View criminal record check">
+                                        <i class="far fa-eye" aria-hidden="true"></i>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
                         <div class="screen-tile">
                             <div class="screen-tile-label">Credit Score</div>
                             <div class="screen-tile-value">

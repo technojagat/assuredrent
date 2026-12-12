@@ -347,6 +347,21 @@
                 </a>
             </div>
 
+            {{-- add/update by tanmay das 11-12-26: paid Canadian Criminal Record Checks not finished yet, per level --}}
+            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                <a href="{{ route('admin.criminal_record_checks.index', ['filter' => 'pending', 'level' => 'basic']) }}" class="stat-pill stat-pill-yellow">
+                    <div class="stat-pill-count"><span class="{{ $tenantStats['crcBasicPending'] > 0 ? 'stat-pill-alert' : '' }}">{{ number_format($tenantStats['crcBasicPending']) }}</span></div>
+                    <div class="stat-pill-label">Basic Criminal Check Pending</div>
+                </a>
+            </div>
+
+            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                <a href="{{ route('admin.criminal_record_checks.index', ['filter' => 'pending', 'level' => 'enhanced']) }}" class="stat-pill stat-pill-yellow">
+                    <div class="stat-pill-count"><span class="{{ $tenantStats['crcEnhancedPending'] > 0 ? 'stat-pill-alert' : '' }}">{{ number_format($tenantStats['crcEnhancedPending']) }}</span></div>
+                    <div class="stat-pill-label">Enhanced Criminal Check Pending</div>
+                </a>
+            </div>
+
             <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
                 <a href="{{ route('admin.kyc_reviews.index') }}" class="stat-pill stat-pill-yellow">
                     {{-- add/update by tanmay das 14-10-26: number goes red while anything is still pending --}}

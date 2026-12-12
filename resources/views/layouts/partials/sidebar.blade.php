@@ -170,6 +170,16 @@
                         </li>
                         @endif
 
+                        {{-- add/update by tanmay das 11-12-26 --}}
+                        @if($__acc::can('admin.criminal_record_checks.index'))
+                        <li class="nav-item">
+                            <a href="{{ route('admin.criminal_record_checks.index') }}" class="nav-link {{ request()->routeIs('admin.criminal_record_checks.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-fingerprint"></i>
+                                <p>Criminal Record Check</p>
+                            </a>
+                        </li>
+                        @endif
+
                         {{-- Complaints --}}
                         @if($__acc::canAny(['admin.complaints.landlord.index', 'admin.complaints.tenant.index']))
                         <li class="nav-item has-treeview {{ request()->routeIs('admin.complaints.*') ? 'menu-open' : '' }}">

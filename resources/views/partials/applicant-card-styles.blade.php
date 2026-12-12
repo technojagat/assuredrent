@@ -30,6 +30,9 @@
   .applicant-card .applicant-body { padding: .75rem 1rem .5rem; }
   .applicant-card .applicant-section-title { font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #1C2E4A; margin: 0 0 .45rem; }
   .applicant-card .screen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .85rem; }
+  /* add/update by tanmay das 11-12-26: first screening row = Background Check | Income Verification | Criminal Record Check */
+  .applicant-card .screen-grid.screen-grid-3 { grid-template-columns: repeat(3, 1fr); margin-bottom: .5rem; }
+  @media (max-width: 575.98px) { .applicant-card .screen-grid.screen-grid-3 { grid-template-columns: 1fr 1fr; } }
   .applicant-card .screen-tile { border: 1px solid #eef1f4; border-radius: .5rem; padding: .45rem .55rem; background: #fcfdfe; min-width: 0; }
   .applicant-card .screen-tile-label { font-size: 14px; color: #475569; margin-bottom: .25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .applicant-card .screen-tile-value { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: .3rem; min-height: 1.6rem; font-size: 14px; color: #1C2E4A; }

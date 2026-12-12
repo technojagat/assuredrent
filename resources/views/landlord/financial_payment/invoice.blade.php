@@ -110,7 +110,7 @@
 
       {{-- add/update by tanmay das 31-07-26: was route('landlord.payments.index'), which
            collided with the background-check payments listing route name --}}
-      <a href="{{ route('landlord.financial.payments.index') }}"
+      <a href="{{ $data['backUrl'] ?? route('landlord.financial.payments.index') }}"
         class="btn btn-outline-secondary">
 
         <i class="fas fa-arrow-left mr-1"></i>
@@ -201,7 +201,8 @@
         <tr>
 
           <td>
-            Tenant Income Verification Service Fee
+            {{-- add/update by tanmay das 11-12-26: description/back link overridable so the criminal record check invoice reuses this page --}}
+            {{ $data['itemDescription'] ?? 'Tenant Income Verification Service Fee' }}
             <br>
             <small class="text-muted">
               Tenant: {{ $data['tenantName'] }}

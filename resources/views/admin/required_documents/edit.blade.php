@@ -24,6 +24,8 @@
           'landlord_income_verification' => 'Landlord — Income Verification Acknowledgement',
           'tenant_kyc_verification' => 'Tenant — KYC Verification Acknowledgement',
           'landlord_contact_request' => 'Landlord — Contact Info Request Consent', // add/update by tanmay das 29-09-26
+          'landlord_kyc_verification' => 'Landlord — KYC Verification Acknowledgement', // add/update by tanmay das 11-12-26: was missing
+          'landlord_criminal_record_check' => 'Landlord — Criminal Record Check Acknowledgement', // add/update by tanmay das 11-12-26
           'tenant_inspection_report' => 'Tenant — Inspection Report Consent', // add/update by tanmay das 06-10-26
         ];
       @endphp
