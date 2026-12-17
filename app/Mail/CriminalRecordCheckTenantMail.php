@@ -45,6 +45,9 @@ class CriminalRecordCheckTenantMail extends Mailable
                 'propertyCode'   => $property?->property_identifier,
                 'applicationRef' => $application?->application_id ?: ('#' . $check->application_id),
                 'checkUrl'       => $check->credibled_application_url,
+                // add/update by tanmay das 17-12-26: completion window and support contact shown in the email body
+                'completeWithinHours' => 48,
+                'supportEmail'   => \App\Support\Settings::get('SUPPORT_EMAIL') ?: config('mail.from.address'),
             ]
         );
     }
