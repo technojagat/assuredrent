@@ -130,6 +130,7 @@ class PropertyApplicationReviewController extends Controller
                 'u.mobile as tenant_mobile',    // add/update by tanmay das 29-09-26
                 'ta.finalized_at',              // add/update by tanmay das 06-10-26
                 'ta.agreement_id',
+                'ta.final_rent_amount', 'ta.rent_due_day', // add/update by tanmay das 22-12-26: rent terms
                 'ta.agreement_generated_at',
                 'ta.agreement_file',
                 'ta.agreement_original_name',
@@ -193,6 +194,10 @@ class PropertyApplicationReviewController extends Controller
             $level => \App\Services\CriminalRecordCheckService::quote($level, $property->property_state),
         ])->all();
 
+        // add/update by tanmay das 22-12-26: Rent Payment Reporting -- consent + reports per application
+        $rprConsents = \App\Models\RentReportingConsent::forApplications($rows->pluck('app_id'), $landlordId);
+        $rprReports = \App\Models\RentPaymentReport::forApplications($rows->pluck('app_id'), $landlordId);
+
         // add/update by tanmay das 29-09-26: admin-managed consent for "Request for Contact info"
         $contactAckItems = RequiredDocument::forContext(RequiredDocument::CONTEXT_LANDLORD_CONTACT_REQUEST)->active()->ordered()->get();
 
@@ -229,7 +234,8 @@ class PropertyApplicationReviewController extends Controller
         return view('landlord.applications.applicants', compact(
             'property', 'applicants', 'bgAckItems', 'bgAckNeededAppIds', 'ivAckItems', 'ivAckNeededAppIds', 'contactAckItems',
             'contactConsents', 'finalizedApp', 'finalizeLocked', 'finalizeLockReason', 'inspectionReady', 'inspectionUrl', 'agreementSends', 'propertyAgreementUrl', 'propertyAgreementName', 'propertyAgreementMissing',
-            'crcChecks', 'crcAckItems', 'crcAckNeededAppIds', 'crcQuotes' // add/update by tanmay das 11-12-26
+            'crcChecks', 'crcAckItems', 'crcAckNeededAppIds', 'crcQuotes', // add/update by tanmay das 11-12-26
+            'rprConsents', 'rprReports' // add/update by tanmay das 22-12-26
         ));
     }
 
@@ -570,6 +576,19 @@ class PropertyApplicationReviewController extends Controller
         return $application->agreement_id;
     }
 
+    /**
+     * add/update by tanmay das 22-12-26: store the final rent terms (set once, never overwritten). The caller saves.
+     */
+    private function applyRentTerms(TenantApplication $application, array $terms): void
+    {
+        if ($application->hasRentTerms()) {
+            return;
+        }
+        $application->final_rent_amount = round((float) $terms['final_rent_amount'], 2);
+        $application->rent_due_day      = (int) $terms['rent_due_day'];
+        $application->rent_terms_set_at = now();
+    }
+
     private function acknowledgedAppIds($appIds, string $context)
     {
         if ($appIds->isEmpty()) {
@@ -831,8 +850,18 @@ class PropertyApplicationReviewController extends Controller
             return back()->withErrors("Email/communication limit reached for landlord ({$limit} per application).");
         }
 
+        // add/update by tanmay das 22-12-26: final rent terms are required with the agreement number, but only the
+        // first time it is issued -- once set they are read-only
+        $rentTerms = null;
+        if (!$application->agreement_id) {
+            $rentTerms = $request->validate(TenantApplication::rentTermsRules());
+        }
+
         // add/update by tanmay das 06-10-26: shared helper -- also records who generated it and when
         $this->issueAgreementNumber($application);
+        if ($rentTerms) {
+            $this->applyRentTerms($application, $rentTerms);
+        }
 
         $application->final_move_on_date   = $data['final_move_on_date'];
         $application->agreement_date       = $data['agreement_date'];
@@ -1139,9 +1168,10 @@ class PropertyApplicationReviewController extends Controller
     {
         if ($application->property?->user_id !== auth()->id()) abort(403);
 
-        $request->validate([
+        // add/update by tanmay das 22-12-26: final rent terms are entered together with the agreement number
+        $rentTerms = $request->validate([
             'accepted_signed_copy' => ['accepted'],
-        ]);
+        ] + TenantApplication::rentTermsRules());
 
         if ($application->agreement_id) {
             return back()->withErrors('Agreement ID already generated.')->with('error', 'Agreement ID already generated.');
@@ -1154,8 +1184,9 @@ class PropertyApplicationReviewController extends Controller
             return back()->withErrors('The tenant has not uploaded the signed agreement yet.')->with('error', 'The tenant has not uploaded the signed agreement yet.');
         }
 
-        $candidate = DB::transaction(function () use ($application) {
+        $candidate = DB::transaction(function () use ($application, $rentTerms) {
             $candidate = $this->issueAgreementNumber($application);
+            $this->applyRentTerms($application, $rentTerms); // add/update by tanmay das 22-12-26
             $this->markFinalized($application);
             $application->status               = 'Approved';
             $application->landlord_verified_by = auth()->id();

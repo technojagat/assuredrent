@@ -1456,6 +1456,13 @@ $files = [
                                                 @endif
                                             </td>
                                         </tr>
+                                        {{-- add/update by tanmay das 22-12-26: final rent terms, set with the agreement number (read-only) --}}
+                                        @if ($application->agreement_id)
+                                        <tr>
+                                            <th>Rent Terms</th>
+                                            <td>{{ \App\Models\TenantApplication::rentTermsText($application->final_rent_amount, $application->rent_due_day) ?? '— not set —' }}</td>
+                                        </tr>
+                                        @endif
                                         <tr>
                                             <th>Agreement File Send</th>
                                             <td>
@@ -1947,6 +1954,11 @@ $files = [
                                     <small class="form-text text-muted">Accepted formats: PDF (Max 5MB).</small>
                                 </div>
                             </div>
+                            {{-- add/update by tanmay das 22-12-26: this submit issues the agreement number, so the final rent
+                                 terms are entered here too (only while no number exists yet) --}}
+                            @if (!$application->agreement_id)
+                                @include('landlord.applications.partials._rent_terms_fields', ['rtPrefix' => 'uploadAgr', 'rtAmount' => $application->property?->property_price])
+                            @endif
                         </form>
                     @endif
                 </div>
@@ -1999,6 +2011,10 @@ $files = [
                                 <label class="custom-control-label" for="acceptedSignedCopy">
                                     I have accepted the signed agreement copy
                                 </label>
+                            </div>
+                            {{-- add/update by tanmay das 22-12-26: final rent terms are entered together with the agreement number --}}
+                            <div class="mt-3">
+                                @include('landlord.applications.partials._rent_terms_fields', ['rtPrefix' => 'genAgrId', 'rtAmount' => $application->property?->property_price])
                             </div>
                         </div>
                         <div class="modal-footer">

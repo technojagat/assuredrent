@@ -142,6 +142,10 @@ class DashboardController extends Controller
                 ->where('level', \App\Models\CriminalRecordCheck::LEVEL_BASIC)->count(),
             'crcEnhancedPending' => \App\Models\CriminalRecordCheck::pendingForAdmin()
                 ->where('level', \App\Models\CriminalRecordCheck::LEVEL_ENHANCED)->count(),
+            // add/update by tanmay das 22-12-26: rent payment reports waiting for the landlord's payment / for the admin update
+            'rprPaymentPending' => \App\Models\RentPaymentReport::paymentPending()->count(),
+            'rprAwaitingAdmin'  => \App\Models\RentPaymentReport::awaitingAdmin()->count(),
+            'rprOverdue'        => \App\Models\RentPaymentReport::overdue()->count(),
             'incomeVerificationPending' => DB::table('income_verifications')
                 ->whereIn('status', ['pending', 'email_sent', 'in_progress'])
                 ->whereNull('deleted_at')

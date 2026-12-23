@@ -61,8 +61,11 @@ class BackgroundCheckPaymentController extends Controller
 
         // add/update by tanmay das 11-12-26: criminal record checks (same payment column names)
         $crc = $buildQuery('criminal_record_checks', 'criminal_record_check', 'NULL');
+        // add/update by tanmay das 22-12-26: paid rent payment reports (same payment column names); unpaid drafts stay
+        // on the report page only
+        $rpr = $buildQuery('rent_payment_reports', 'rent_payment_report', 'NULL')->where('p.status', 'succeeded');
 
-        $payments = $bc->unionAll($iv)->unionAll($crc)
+        $payments = $bc->unionAll($iv)->unionAll($crc)->unionAll($rpr)
             ->orderByDesc('txn_date')
             ->orderByDesc('id')
             ->paginate(20)
@@ -530,6 +533,13 @@ public function createCheckout(Request $request, TenantApplication $application)
 
         // add/update by tanmay das 11-12-26: Canadian Criminal Record Check payments share this Stripe endpoint; they
         // carry metadata.crc_check_id (never bc_payment_id), so hand them off and stop here.
+        // add/update by tanmay das 22-12-26: Rent Payment Reporting payments carry metadata.rpr_report_id
+        if (isset($event->data->object->metadata->rpr_report_id)) {
+            app(\App\Services\RentPaymentReportingService::class)->handleStripeEvent($event);
+
+            return response()->json(['ok' => true]);
+        }
+
         if (isset($event->data->object->metadata->crc_check_id)) {
             app(\App\Services\CriminalRecordCheckService::class)->handleStripeEvent($event);
 

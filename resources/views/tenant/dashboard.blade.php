@@ -6,7 +6,7 @@
   {{-- add/update by tanmay das 05-11-26: My Rating moved to the profile dropdown; the left column takes the full width
        when no card is left for the right one --}}
   @php $hasLandlordCard = true; // add/update by tanmay das 06-11-26: Current Landlord card is always shown
-       $hasSideCards = $hasLandlordCard || $agreementProgress->isNotEmpty() || $agreementsToSign->isNotEmpty() || $incomeVerificationRequests->isNotEmpty(); @endphp
+       $hasSideCards = $hasLandlordCard || $agreementProgress->isNotEmpty() || $agreementsToSign->isNotEmpty() || $incomeVerificationRequests->isNotEmpty() || $rentReportingConsents->isNotEmpty(); @endphp
   <div class="row">
     <div class="{{ $hasSideCards ? 'col-lg-8' : 'col-12' }}">
       {{-- Applied Properties --}}
@@ -206,6 +206,11 @@
                     <i class="fas fa-check-circle text-success mr-1" aria-hidden="true"></i>
                     <strong>Agreement number issued:</strong> <span class="application-no">{{ $ap->agreement_id }}</span>
                   </div>
+                  {{-- add/update by tanmay das 22-12-26: final rent terms set with the agreement number --}}
+                  @php $apRentTerms = \App\Models\TenantApplication::rentTermsText($ap->final_rent_amount ?? null, $ap->rent_due_day ?? null); @endphp
+                  @if($apRentTerms)
+                    <div class="small mb-1"><strong>Rent terms:</strong> {{ $apRentTerms }}</div>
+                  @endif
                   @if($ap->agreement_date_display)
                     <div class="small mb-2 text-muted">Issued {{ $ap->agreement_date_display }}</div>
                   @endif
@@ -294,6 +299,51 @@
                 <a href="{{ route('tenant.applications.show', ['application' => $agr->id, 'tab' => 'agreement']) }}"
                    class="btn btn-sm btn-primary">
                   <i class="fas fa-file-signature mr-1" aria-hidden="true"></i> Sign &amp; Upload Agreement
+                </a>
+              </div>
+            @endforeach
+          </div>
+        </div>
+      @endif
+
+      {{-- add/update by tanmay das 22-12-26: rent payment reporting consent requests waiting for the tenant's answer
+           (also emailed). id is a link target. --}}
+      @if($rentReportingConsents->isNotEmpty())
+        <div class="card card-outline card-warning mt-3" id="rent-reporting-consent">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title mb-0">
+              <i class="fas fa-file-invoice-dollar mr-2" aria-hidden="true"></i>Rent Reporting Consent
+            </h3>
+            <span class="badge badge-warning">{{ $rentReportingConsents->count() }}</span>
+          </div>
+          <div class="card-body">
+            <p class="small mb-3">
+              Your landlord is asking for your permission to report your rent payments to FrontLobby.
+              Please review the request and approve or decline it. The request is also in your email.
+            </p>
+            @foreach($rentReportingConsents as $rrc)
+              @php $rrcTerms = \App\Models\TenantApplication::rentTermsText($rrc->application?->final_rent_amount, $rrc->application?->rent_due_day); @endphp
+              <div class="border rounded p-2 {{ $loop->last ? '' : 'mb-2' }}">
+                <div class="font-weight-bold">
+                  <span class="property-name">{{ $rrc->property?->property_title ?? 'Property' }}</span>
+                  @if($rrc->property?->property_identifier)
+                    <span class="badge badge-dark ml-1"><i class="fas fa-hashtag" aria-hidden="true"></i> {{ $rrc->property->property_identifier }}</span>
+                  @endif
+                </div>
+                <div class="small">
+                  Requested by {{ $rrc->landlord?->name ?? 'your landlord' }}
+                  @if($rrc->requested_at)
+                    on {{ \Carbon\Carbon::parse($rrc->requested_at)->format('d M Y') }}
+                  @endif
+                  @if($rrc->agreement_id)
+                    &middot; Agreement <strong>{{ $rrc->agreement_id }}</strong>
+                  @endif
+                </div>
+                @if($rrcTerms)
+                  <div class="small mb-2">{{ $rrcTerms }}</div>
+                @endif
+                <a href="{{ route('tenant.rent-reporting.consent.show', $rrc->token) }}" class="btn btn-sm btn-primary mt-1">
+                  <i class="fas fa-user-check mr-1" aria-hidden="true"></i> Review &amp; Respond
                 </a>
               </div>
             @endforeach

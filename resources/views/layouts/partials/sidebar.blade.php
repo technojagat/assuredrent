@@ -180,6 +180,16 @@
                         </li>
                         @endif
 
+                        {{-- add/update by tanmay das 22-12-26: Rent Payment Reporting (FrontLobby) --}}
+                        @if($__acc::can('admin.rent_payment_reports.index'))
+                        <li class="nav-item">
+                            <a href="{{ route('admin.rent_payment_reports.index') }}" class="nav-link {{ request()->routeIs('admin.rent_payment_reports.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-file-invoice-dollar"></i>
+                                <p>Rent Payment Reporting</p>
+                            </a>
+                        </li>
+                        @endif
+
                         {{-- Complaints --}}
                         @if($__acc::canAny(['admin.complaints.landlord.index', 'admin.complaints.tenant.index']))
                         <li class="nav-item has-treeview {{ request()->routeIs('admin.complaints.*') ? 'menu-open' : '' }}">

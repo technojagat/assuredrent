@@ -339,6 +339,35 @@
             </div>
             @endforeach
           </div>
+
+          {{-- add/update by tanmay das 22-12-26: Rent Payment Reporting (FrontLobby) fee charged to the landlord per report --}}
+          <h6 class="mt-3 mb-1 font-weight-bold">Rent Payment Reporting</h6>
+          <p class="text-muted small mb-2">
+            Fee the landlord pays (plus tax) for each rent payment report filed to FrontLobby. Set a fee above 0.00 to enable payment.
+          </p>
+          <div class="form-row">
+            <div class="form-group col-md-3">
+              <label for="RENT_REPORTING_AMOUNT_CENTS">
+                Rent Payment Reporting Fee
+                <span class="text-muted small d-block">Charged to the landlord, before tax</span>
+              </label>
+              <input id="RENT_REPORTING_AMOUNT_CENTS" name="RENT_REPORTING_AMOUNT_CENTS" type="number" step="0.01" min="0" class="form-control"
+                     placeholder="e.g. 19.99"
+                     value="{{ old('RENT_REPORTING_AMOUNT_CENTS', $RENT_REPORTING_AMOUNT_CENTS ?? '0.00') }}">
+              @error('RENT_REPORTING_AMOUNT_CENTS')<div class="text-danger small">{{ $message }}</div>@enderror
+            </div>
+            {{-- add/update by tanmay das 22-12-26: grace period after the rent due date --}}
+            <div class="form-group col-md-3">
+              <label for="RENT_REPORTING_GRACE_DAYS">
+                Rent Payment Grace Period (days)
+                <span class="text-muted small d-block">After each rent due date</span>
+              </label>
+              <input id="RENT_REPORTING_GRACE_DAYS" name="RENT_REPORTING_GRACE_DAYS" type="number" step="1" min="0" max="60" class="form-control"
+                     placeholder="7" value="{{ old('RENT_REPORTING_GRACE_DAYS', $RENT_REPORTING_GRACE_DAYS ?? 7) }}" aria-describedby="rprGraceHelp">
+              <small id="rprGraceHelp" class="form-text text-muted">The landlord can report a missed month only until the grace period ends; after that the month is recorded as paid automatically.</small>
+              @error('RENT_REPORTING_GRACE_DAYS')<div class="text-danger small">{{ $message }}</div>@enderror
+            </div>
+          </div>
         </div>
 
         {{-- add/update by tanmay das 12-12-26: Credibled API credentials, only for roles with admin.settings.credibled.update.

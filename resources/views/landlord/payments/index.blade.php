@@ -47,6 +47,7 @@
               @php
                 $isIncomeVerification = $p->payment_type === 'income_verification';
                 $isCriminalCheck = $p->payment_type === 'criminal_record_check'; // add/update by tanmay das 11-12-26
+                $isRentReport = $p->payment_type === 'rent_payment_report'; // add/update by tanmay das 22-12-26
 
                 // add/update by tanmay das 29-08-26: "29 Aug 2026, 4:34 P.M." instead of Carbon's
                 // toDayDateTimeString() ("Sat, Aug 29, 2026 6:04 AM"). Same wording the landlord
@@ -59,7 +60,9 @@
               <tr>
                 <td class="text-nowrap">{{ $txnAtLabel }}</td>
                 <td>
-                  @if($isCriminalCheck)
+                  @if($isRentReport)
+                    <span class="badge badge-primary">Rent Payment Reporting</span>{{-- add/update by tanmay das 22-12-26 --}}
+                  @elseif($isCriminalCheck)
                     <span class="badge badge-danger">Criminal Record Check</span>
                   @elseif($isIncomeVerification)
                     <span class="badge badge-dark">Income Verification</span>
@@ -97,7 +100,12 @@
                 </td>
                 <td class="text-right pr-3">
                   @if($p->status === 'succeeded')
-                    @if($isCriminalCheck)
+                    @if($isRentReport)
+                      {{-- add/update by tanmay das 22-12-26 --}}
+                      <a href="{{ route('landlord.rent_reporting.payments.invoice.show', $p->id) }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="far fa-file-alt mr-1"></i> View Invoice
+                      </a>
+                    @elseif($isCriminalCheck)
                       <a href="{{ route('landlord.criminal.payments.invoice.show', $p->id) }}" class="btn btn-sm btn-outline-secondary">
                         <i class="far fa-file-alt mr-1"></i> View Invoice
                       </a>

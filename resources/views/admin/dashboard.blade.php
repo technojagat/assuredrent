@@ -362,6 +362,24 @@
                 </a>
             </div>
 
+            {{-- add/update by tanmay das 22-12-26: rent payment reports -- unpaid, and paid but waiting for the admin update --}}
+            @if(\App\Support\AdminAccess::can('admin.rent_payment_reports.index'))
+            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                <a href="{{ route('admin.rent_payment_reports.index', ['filter' => 'payment_pending']) }}" class="stat-pill stat-pill-yellow">
+                    <div class="stat-pill-count"><span class="{{ ($tenantStats['rprPaymentPending'] ?? 0) > 0 ? 'stat-pill-alert' : '' }}">{{ number_format($tenantStats['rprPaymentPending'] ?? 0) }}</span></div>
+                    <div class="stat-pill-label">Rent Reports &ndash; Payment Pending</div>
+                </a>
+            </div>
+
+            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                <a href="{{ route('admin.rent_payment_reports.index', ['filter' => ($tenantStats['rprOverdue'] ?? 0) > 0 ? 'overdue' : 'awaiting_admin']) }}" class="stat-pill stat-pill-yellow"
+                   title="{{ number_format($tenantStats['rprOverdue'] ?? 0) }} overdue (past 72 hours)">
+                    <div class="stat-pill-count"><span class="{{ ($tenantStats['rprAwaitingAdmin'] ?? 0) > 0 ? 'stat-pill-alert' : '' }}">{{ number_format($tenantStats['rprAwaitingAdmin'] ?? 0) }}</span></div>
+                    <div class="stat-pill-label">Rent Reports &ndash; Awaiting Admin Update@if(($tenantStats['rprOverdue'] ?? 0) > 0) ({{ $tenantStats['rprOverdue'] }} overdue)@endif</div>
+                </a>
+            </div>
+            @endif
+
             <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
                 <a href="{{ route('admin.kyc_reviews.index') }}" class="stat-pill stat-pill-yellow">
                     {{-- add/update by tanmay das 14-10-26: number goes red while anything is still pending --}}

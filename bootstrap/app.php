@@ -70,6 +70,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('criminal-record-check:sync')
             ->everyFifteenMinutes()
             ->withoutOverlapping();
+
+        // add/update by tanmay das 22-12-26: rent payment reporting -- months whose grace period ended become "paid".
+        // Hourly (not daily) because grace periods end at midnight in each province's own time zone.
+        $schedule->command('rent-reporting:auto-mark-paid')
+            ->hourly()
+            ->withoutOverlapping();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

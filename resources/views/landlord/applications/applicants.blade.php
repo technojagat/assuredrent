@@ -130,11 +130,12 @@
 @section('content')
 {{-- add/update by tanmay das 06-11-26: services shown on every card as Coming Soon --}}
 @php
+  // add/update by tanmay das 22-12-26: Rent Payment Reporting is live now (own tile below); its info popup keeps this text
+  $rentReportingInfo = ['label' => 'Rent Payment Reporting', 'icon' => 'fa-file-invoice-dollar',
+      'tip' => 'How rent payment reporting works', // add/update by tanmay das 22-12-26: short hover title, the rules are in the modal
+      'text' => 'Report the tenant\'s on-time rent payments and missed rent payments, so a good payment record can help build their credit history.'];
+  $rrGraceDays = \App\Services\RentPaymentScheduleService::graceDays(); // add/update by tanmay das 22-12-26
   $comingSoonServices = [
-    'rent-reporting' => ['label' => 'Rent Payment Reporting', 'icon' => 'fa-file-invoice-dollar',
-      'tip' => 'Report On-Time Rent Payments and Missed Rent Payments to Tenants',
-      'btnIcon' => 'fa-info', // add/update by tanmay das 06-11-26: info button instead of the eye
-      'text' => 'Report the tenant\'s on-time rent payments and missed rent payments, so a good payment record can help build their credit history.'],
     'credit-pull' => ['label' => 'Pull Current Credit Score', 'icon' => 'fa-chart-line',
       'text' => 'Get the tenant\'s current credit score straight from the credit bureau, instead of relying only on the score they entered in their profile.'],
   ];
@@ -343,6 +344,10 @@
                   <div class="keyfact keyfact-agr">
                     <dt><i class="fas fa-file-contract" aria-hidden="true"></i> Agreement No.</dt>
                     <dd>{{ $kfAgr }}</dd>
+                    {{-- add/update by tanmay das 22-12-26: final rent terms set with the agreement number --}}
+                    @if(!is_null($row->final_rent_amount) && !is_null($row->rent_due_day))
+                    <dd class="small text-muted mb-0" title="Final monthly rent and due day">${{ number_format((float) $row->final_rent_amount, 2) }}/mo &middot; due day {{ $row->rent_due_day }} &middot; {{ $rrGraceDays }}-day grace</dd>
+                    @endif
                   </div>
                   @endif
                   @if($kfMoveIn)
@@ -519,7 +524,78 @@
                     </div>
                   </div>
 
-                  {{-- add/update by tanmay das 06-11-26: two services not live yet. Each shows a Coming Soon badge, and the
+                  {{-- add/update by tanmay das 22-12-26: Rent Payment Reporting (FrontLobby). Enabled only once the agreement
+                       number exists (and the rent terms are on record): Request Consent -> tenant approves -> Report Rent
+                       Payment (page with the form, payment and admin updates). The info button keeps the old description. --}}
+                  @php
+                    $rprConsent = $rprConsents->get($row->app_id);
+                    $rprList = $rprReports->get($row->app_id, collect());
+                    $rprLatest = $rprList->first();
+                    $rprUnpaid = $rprList->first(fn ($r) => !$r->isPaid());
+                    [$rprBadge, $rprText] = \App\Models\RentReportingConsent::badgeFor($rprConsent);
+                    $rprHasTerms = !is_null($row->final_rent_amount) && !is_null($row->rent_due_day);
+                    if ($rprLatest && $rprConsent?->isApproved()) {
+                        [$rprBadge, $rprText] = $rprUnpaid ? ['secondary', 'Payment Pending'] : \App\Models\RentPaymentReport::badgeFor($rprLatest);
+                        if ($rprLatest->report_status === 'awaiting_admin') { [$rprBadge, $rprText] = ['info', 'Awaiting Update']; }
+                    }
+                  @endphp
+                  <div class="screen-tile">
+                    <div class="screen-tile-label" title="{{ $rentReportingInfo['label'] }}">{{ $rentReportingInfo['label'] }}</div>
+                    <div class="screen-tile-value">
+                      @if(!$row->agreement_id)
+                        <span class="d-inline-block" tabindex="0" data-toggle="tooltip" data-placement="top" title="Available after the agreement number is generated">
+                          <button type="button" class="btn btn-sm btn-outline-secondary btn-compact" disabled style="pointer-events:none;" aria-label="Request consent (available after the agreement number is generated)">
+                            <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                          </button>
+                        </span>
+                      @elseif(!$rprHasTerms)
+                        {{-- add/update by tanmay das 22-12-26: rent terms are entered only when the agreement number is generated --}}
+                        <span class="d-inline-block" tabindex="0" data-toggle="tooltip" data-placement="top" title="Rent terms were not entered when the agreement number was generated">
+                          <button type="button" class="btn btn-sm btn-outline-secondary btn-compact" disabled style="pointer-events:none;" aria-label="Rent payment reporting unavailable: no rent terms on this agreement">
+                            <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                          </button>
+                        </span>
+                      @else
+                        <span class="badge badge-{{ $rprBadge }}">{{ $rprText }}</span>
+                        @if($rprConsent?->isApproved())
+                          <a href="{{ route('landlord.applications.rent-reporting.show', $row->app_id) }}" class="btn btn-sm btn-primary btn-compact"
+                            data-toggle="tooltip" data-placement="top" title="{{ $rprUnpaid ? 'Report Rent Payment / Pay pending report' : 'Report Rent Payment' }}" aria-label="Report rent payment for {{ $row->tenant_name }}">
+                            <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>
+                          </a>
+                        @else
+                          <form method="POST" action="{{ route('landlord.applications.rent-reporting.consent', $row->app_id) }}" class="d-inline">
+                            @csrf
+                            @include('rent_reporting._tz_input')
+                            @php $rprConsentLabel = $rprConsent ? ($rprConsent->isDeclined() ? 'Request consent again' : 'Resend consent request') : 'Request Consent'; @endphp
+                            <button type="submit" class="btn btn-sm btn-primary btn-compact" data-toggle="tooltip" data-placement="top"
+                              title="{{ $rprConsentLabel }}" aria-label="{{ $rprConsentLabel }} from {{ $row->tenant_name }}">
+                              <i class="fas {{ $rprConsent ? 'fa-redo' : 'fa-paper-plane' }}" aria-hidden="true"></i>
+                            </button>
+                          </form>
+                          @if($rprConsent)
+                            <a href="{{ route('landlord.applications.rent-reporting.show', $row->app_id) }}" class="btn btn-sm btn-outline-secondary btn-compact"
+                              data-toggle="tooltip" data-placement="top" title="View rent reporting details" aria-label="View rent reporting details">
+                              <i class="fas fa-eye" aria-hidden="true"></i>
+                            </a>
+                          @endif
+                        @endif
+                      @endif
+                      {{-- add/update by tanmay das 22-12-26: the modal shows the full rules; this card's due day (if set) is passed
+                           so the modal can say "due on day 5, report by day 12" --}}
+                      <span class="d-inline-block" data-toggle="tooltip" data-placement="top" title="{{ $rentReportingInfo['tip'] }}">
+                      <button type="button" class="btn btn-sm btn-success btn-compact"
+                        data-toggle="modal" data-target="#rentReportingInfoModal"
+                        data-rr-due-day="{{ $row->rent_due_day ?? '' }}"
+                        data-rr-rent="{{ !is_null($row->final_rent_amount) ? number_format((float) $row->final_rent_amount, 2) : '' }}"
+                        data-rr-tenant="{{ $row->tenant_name }}"
+                        aria-label="{{ $rentReportingInfo['tip'] }}" aria-haspopup="dialog">
+                        <i class="fas fa-info" aria-hidden="true"></i>
+                      </button>
+                      </span>
+                    </div>
+                  </div>
+
+                  {{-- add/update by tanmay das 06-11-26: two services not live yet (22-12-26: only Pull Current Credit Score now). Each shows a Coming Soon badge, and the
                        eye button opens a short description (one shared popup per service, below the cards). --}}
                   @foreach($comingSoonServices as $svcKey => $svc)
                   <div class="screen-tile">
@@ -939,6 +1015,62 @@
 @endif
 @endforeach
 
+{{-- add/update by tanmay das 22-12-26: Rent Payment Reporting description (info button on every card) --}}
+<div class="modal fade" id="rentReportingInfoModal" tabindex="-1" role="dialog" aria-labelledby="rentReportingInfoTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="rentReportingInfoTitle">
+          <i class="fas {{ $rentReportingInfo['icon'] }} mr-1" aria-hidden="true"></i> {{ $rentReportingInfo['label'] }}
+        </h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      {{-- add/update by tanmay das 22-12-26: full rules incl. the grace period (setting RENT_REPORTING_GRACE_DAYS) and the
+           automatic "paid" record; #rrInfoCardTerms is filled from the clicked card's due day --}}
+      <div class="modal-body">
+        <p class="mb-2">{{ $rentReportingInfo['text'] }} Reports are filed with <strong>FrontLobby</strong>, a rent reporting bureau.</p>
+        <div class="alert alert-info py-2 small mb-2" id="rrInfoCardTerms" style="display:none;"></div>
+        <ol class="small mb-2 pl-3">
+          <li><strong>Agreement number first.</strong> Rent reporting is available once the agreement number has been generated
+            with the final rent amount and the rent due day.</li>
+          <li><strong>Tenant consent.</strong> Request the tenant's consent; they approve or decline by email or from their dashboard.
+            Months are tracked from the first rent due date after they approve.</li>
+          <li><strong>Reporting window.</strong> A missed rent payment can be reported after the month's due date and before its
+            grace period ends: the due day + {{ $rrGraceDays }} day{{ $rrGraceDays === 1 ? '' : 's' }}, until the end of that day.</li>
+          <li><strong>Automatic "paid" record.</strong> If you do not report a missed payment by the end of the grace period, that
+            month is automatically recorded as <strong>paid by the tenant</strong>, and it can no longer be reported.</li>
+          <li><strong>Payment and filing.</strong> Pay the reporting fee after submitting a report; our team files it with
+            FrontLobby and updates you within 72 hours.</li>
+        </ol>
+        <p class="small text-muted mb-0">Dates follow the property's province time zone. Every step is recorded with the date, time zone and IP address.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // add/update by tanmay das 22-12-26: show the clicked card's own reporting window in the rent reporting info modal
+  (function () {
+    var graceDays = {{ (int) $rrGraceDays }};
+    function ready(fn) { if (window.jQuery) { fn(window.jQuery); } else { document.addEventListener('DOMContentLoaded', function () { if (window.jQuery) fn(window.jQuery); }); } }
+    ready(function ($) {
+      $('#rentReportingInfoModal').on('show.bs.modal', function (e) {
+        var btn = e.relatedTarget ? $(e.relatedTarget) : null;
+        var box = $('#rrInfoCardTerms');
+        var day = btn ? parseInt(btn.data('rr-due-day'), 10) : NaN;
+        if (!day) { box.hide().text(''); return; }
+        var end = day + graceDays;
+        var reportBy = end <= 28 ? ('report by day ' + end) : ('report within ' + graceDays + ' days after the due date');
+        var rent = btn.data('rr-rent') ? (' Monthly rent: $' + btn.data('rr-rent') + '.') : '';
+        box.text((btn.data('rr-tenant') ? btn.data('rr-tenant') + ': ' : '') + 'rent due on day ' + day + ', ' + reportBy + '.' + rent).show();
+      });
+    });
+  })();
+</script>
+
 {{-- add/update by tanmay das 06-11-26: what the two coming-soon services will do --}}
 @foreach($comingSoonServices as $svcKey => $svc)
 <div class="modal fade" id="comingSoon-{{ $svcKey }}" tabindex="-1" role="dialog" aria-labelledby="comingSoonTitle-{{ $svcKey }}" aria-hidden="true">
@@ -1157,6 +1289,10 @@
         <div class="custom-control custom-checkbox">
           <input type="checkbox" class="custom-control-input" id="generateAgrAccepted" name="accepted_signed_copy" value="1" required>
           <label class="custom-control-label" for="generateAgrAccepted">I have checked and accept the signed agreement copy</label>
+        </div>
+        {{-- add/update by tanmay das 22-12-26: final rent terms are entered together with the agreement number --}}
+        <div class="mt-3">
+          @include('landlord.applications.partials._rent_terms_fields', ['rtPrefix' => 'generateAgr', 'rtAmount' => $property->property_price])
         </div>
         <div class="alert alert-warning small mt-3 mb-0" role="note">
           <i class="fas fa-info-circle mr-1" aria-hidden="true"></i>

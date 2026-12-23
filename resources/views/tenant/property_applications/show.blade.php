@@ -468,6 +468,13 @@
                                                 @endif
                                             </td>
                                         </tr>
+                                        {{-- add/update by tanmay das 22-12-26: final rent terms set by the landlord with the agreement number (incl. grace period) --}}
+                                        @if ($application->agreement_id && $application->final_rent_amount !== null)
+                                        <tr>
+                                            <th>Rent Terms</th>
+                                            <td>{{ \App\Models\TenantApplication::rentTermsText($application->final_rent_amount, $application->rent_due_day) }}</td>
+                                        </tr>
+                                        @endif
                                         <tr>
                                             <th>Agreement File Received</th>
                                             <td>
@@ -577,6 +584,24 @@
                                 </table>
                             </div>
                         </div>
+                        {{-- add/update by tanmay das 22-12-26: rent payment reporting -- consent status and month-by-month records --}}
+                        @if (isset($rentConsent) && $rentConsent)
+                            <div class="card-body border-top">
+                                <h6 class="mb-1"><i class="fas fa-file-invoice-dollar mr-1" aria-hidden="true"></i> Rent Payment Reporting
+                                    @php [$rcClass, $rcText] = \App\Models\RentReportingConsent::badgeFor($rentConsent); @endphp
+                                    <span class="badge badge-{{ $rcClass }} ml-1">{{ $rcText }}</span>
+                                </h6>
+                                @if ($rentConsent->isApproved())
+                                    <p class="small text-muted mb-2">
+                                        Your landlord can report a missed month only between the rent due date and the end of the grace
+                                        period. Months not reported by then are recorded as paid.
+                                    </p>
+                                    @include('rent_reporting._records', ['records' => $rentRecords, 'rrCompact' => true])
+                                @elseif ($rentConsent->isPending())
+                                    <a href="{{ route('tenant.rent-reporting.consent.show', $rentConsent->token) }}" class="btn btn-sm btn-warning mt-1">Review &amp; Respond</a>
+                                @endif
+                            </div>
+                        @endif
                         {{-- add/update by tanmay das 06-10-26: "Save" -- confirms the uploads are complete and shows
                              what is saved. Each upload already saves on its own; this is the tenant's confirmation. --}}
                         @if ($application->agreement_file)

@@ -57,6 +57,7 @@ class AdminAccess
         'admin.financial.'              => 'Income Verification',
         'admin.inverite-diagnostics'    => 'Income Verification',
         'admin.criminal_record_checks.' => 'Criminal Record Check', // add/update by tanmay das 11-12-26
+        'admin.rent_payment_reports.'   => 'Rent Payment Reporting', // add/update by tanmay das 22-12-26
         'admin.complaints.landlord.'    => 'Complaints',
         'admin.complaints.tenant.'      => 'Complaints',
         'admin.banners.'                => 'Banners',
@@ -75,7 +76,7 @@ class AdminAccess
     /** Menus in sidebar order (the role editor lists them this way). */
     public const MENU_ORDER = [
         'Dashboard', 'Banners', 'Notifications', 'Sponsors & Ads', 'Users', 'Landlord Properties', 'Property Applications', 'Tenant Profiles', 'Landlord Profiles',
-        'Tenant KYC', 'Background Check', 'Income Verification', 'Criminal Record Check', 'Complaints', 'Support Tickets',
+        'Tenant KYC', 'Background Check', 'Income Verification', 'Criminal Record Check', 'Rent Payment Reporting', 'Complaints', 'Support Tickets', // add/update by tanmay das 22-12-26: Rent Payment Reporting
         'Billing & Payments', 'Helpful', 'Acknowledgement Details', 'Reference Relations', 'Legal Pages', 'Credibled API', 'Settings', // add/update by tanmay das 12-12-26: Credibled API
     ];
 

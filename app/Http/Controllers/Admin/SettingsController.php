@@ -66,6 +66,10 @@ class SettingsController extends Controller
             // add/update by tanmay das 11-12-26: Canadian Criminal Record Check -- AssuredRent prices (charged to the
             // landlord) and the Credibled cost (internal, records only). Cents stored, dollars shown.
             'crcFees' => collect(self::CRC_FEE_KEYS)->mapWithKeys(fn ($k) => [$k => number_format(((int) $v($k, 0)) / 100, 2, '.', '')])->all(),
+            // add/update by tanmay das 22-12-26: Rent Payment Reporting (FrontLobby) fee, cents stored, dollars shown
+            'RENT_REPORTING_AMOUNT_CENTS' => number_format(((int) $v('RENT_REPORTING_AMOUNT_CENTS', 0)) / 100, 2, '.', ''),
+            // add/update by tanmay das 22-12-26: days after the rent due date before an unreported month is recorded as paid
+            'RENT_REPORTING_GRACE_DAYS' => \App\Services\RentPaymentScheduleService::graceDays(),
 
             // add/update by tanmay das 12-12-26: Credibled credentials, only for roles with their own permission
             ...$this->credibledViewData(),
@@ -145,6 +149,10 @@ class SettingsController extends Controller
             'CRC_ENHANCED_AMOUNT_CENTS'         => ['nullable', 'numeric', 'min:0', 'max:100000'],
             'CRC_BASIC_CREDIBLED_COST_CENTS'    => ['nullable', 'numeric', 'min:0', 'max:100000'],
             'CRC_ENHANCED_CREDIBLED_COST_CENTS' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            // add/update by tanmay das 22-12-26: rent payment reporting fee (dollars)
+            'RENT_REPORTING_AMOUNT_CENTS'       => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            // add/update by tanmay das 22-12-26: rent payment reporting grace period (days)
+            'RENT_REPORTING_GRACE_DAYS'         => ['nullable', 'integer', 'min:0', 'max:60'],
 
             // Tax & Invoice
             'HST_RATE'                 => ['nullable', 'numeric', 'min:0'],
@@ -236,7 +244,8 @@ class SettingsController extends Controller
             $data['INCOME_VERIFICATION_AMOUNT_CENTS'] = (int) round(((float) $data['INCOME_VERIFICATION_AMOUNT_CENTS']) * 100);
         }
         // add/update by tanmay das 11-12-26: criminal record check prices / costs, dollars -> cents
-        foreach (self::CRC_FEE_KEYS as $crcKey) {
+        // add/update by tanmay das 22-12-26: rent payment reporting fee converted the same way
+        foreach ([...self::CRC_FEE_KEYS, 'RENT_REPORTING_AMOUNT_CENTS'] as $crcKey) {
             if (array_key_exists($crcKey, $data) && $data[$crcKey] !== null) {
                 $data[$crcKey] = (int) round(((float) $data[$crcKey]) * 100);
             }

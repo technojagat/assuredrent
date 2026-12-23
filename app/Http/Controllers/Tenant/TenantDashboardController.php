@@ -173,6 +173,13 @@ class TenantDashboardController extends Controller
             ->orderByDesc('updated_at')
             ->get();
 
+        // add/update by tanmay das 22-12-26: rent payment reporting consent requests still waiting for this tenant's answer
+        $rentReportingConsents = \App\Models\RentReportingConsent::with(['property', 'landlord', 'application'])
+            ->where('tenant_id', $tenantId)
+            ->where('status', \App\Models\RentReportingConsent::STATUS_PENDING)
+            ->orderByDesc('requested_at')
+            ->get();
+
         return view('tenant.dashboard', [
             'applied'            => $applied,            // paginated, 5 per page
             'applicationsTotal'  => $applicationsTotal,  // total
@@ -186,6 +193,7 @@ class TenantDashboardController extends Controller
             'incomeVerificationRequests' => $incomeVerificationRequests,
             'agreementsToSign'   => $agreementsToSign, // add/update by tanmay das 28-10-26
             'agreementProgress'  => $agreementProgress, // add/update by tanmay das 28-10-26
+            'rentReportingConsents' => $rentReportingConsents, // add/update by tanmay das 22-12-26
         ]);
     }
 }

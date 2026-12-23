@@ -369,6 +369,9 @@ Route::middleware(['auth', 'role:landlord', 'landlord.approved', 'prevent.back.h
         // add/update by tanmay das 11-12-26: criminal record check invoice
         Route::get('/payments/criminal-record-check/{check}/invoice', [\App\Http\Controllers\Landlord\CriminalRecordCheckController::class, 'invoice'])
             ->name('criminal.payments.invoice.show');
+        // add/update by tanmay das 22-12-26: rent payment reporting invoice
+        Route::get('/payments/rent-reporting/{report}/invoice', [\App\Http\Controllers\Landlord\RentPaymentReportController::class, 'invoice'])
+            ->name('rent_reporting.payments.invoice.show');
 
         // add/update by tanmay das 30-11-26: Create Property & all transactional landlord actions require approved Didit KYC
         Route::middleware('landlord.kyc')->group(function () {
@@ -546,6 +549,24 @@ Route::middleware(['auth', 'role:landlord', 'landlord.approved', 'prevent.back.h
             Route::get('/applications/{application}/criminal-record-check/report.pdf', [\App\Http\Controllers\Landlord\CriminalRecordCheckController::class, 'pdf'])
                 ->middleware('throttle:10,1')
                 ->name('applications.criminal.pdf');
+
+            // add/update by tanmay das 22-12-26: Rent Payment Reporting (FrontLobby) --
+            // tenant consent request, report page/form, Stripe checkout for a saved report
+            Route::post('/applications/{application}/rent-reporting/consent', [\App\Http\Controllers\Landlord\RentPaymentReportController::class, 'requestConsent'])
+                ->middleware('throttle:6,1')
+                ->name('applications.rent-reporting.consent');
+            Route::get('/applications/{application}/rent-reporting', [\App\Http\Controllers\Landlord\RentPaymentReportController::class, 'show'])
+                ->name('applications.rent-reporting.show');
+            Route::post('/applications/{application}/rent-reporting/reports', [\App\Http\Controllers\Landlord\RentPaymentReportController::class, 'store'])
+                ->middleware('throttle:10,1')
+                ->name('applications.rent-reporting.store');
+            Route::post('/rent-reporting/reports/{report}/pay', [\App\Http\Controllers\Landlord\RentPaymentReportController::class, 'createCheckout'])
+                ->middleware('throttle:6,1')
+                ->name('rent-reporting.pay');
+            Route::get('/rent-reporting/reports/{report}/pay/success', [\App\Http\Controllers\Landlord\RentPaymentReportController::class, 'success'])
+                ->name('rent-reporting.pay.success');
+            Route::get('/rent-reporting/reports/{report}/pay/cancel', [\App\Http\Controllers\Landlord\RentPaymentReportController::class, 'cancel'])
+                ->name('rent-reporting.pay.cancel');
         });
 
         // Show property (placed after /properties/create and constrained to numeric IDs)
@@ -582,6 +603,14 @@ Route::middleware(['auth', 'role:tenant', 'prevent.back.history'])->group(functi
 
     // Reference delete (allowed pre-approval so tenant can fix data)
     Route::delete('/tenant/references/{reference}', [TenantReferenceController::class, 'destroy'])->name('tenant.references.destroy');
+
+    // add/update by tanmay das 22-12-26: Rent Payment Reporting consent (tokenised email link; the controller checks the
+    // logged-in tenant owns the application and the agreement number exists)
+    Route::get('/tenant/rent-reporting/consent/{token}', [\App\Http\Controllers\Tenant\RentReportingConsentController::class, 'show'])
+        ->name('tenant.rent-reporting.consent.show');
+    Route::post('/tenant/rent-reporting/consent/{token}', [\App\Http\Controllers\Tenant\RentReportingConsentController::class, 'respond'])
+        ->middleware('throttle:10,1')
+        ->name('tenant.rent-reporting.consent.respond');
 });
 
 /*
@@ -950,6 +979,14 @@ Route::prefix('admin')
             ->name('admin.criminal_record_checks.pdf');
         Route::post('/criminal-record-checks/{check}/retry', [\App\Http\Controllers\Admin\CriminalRecordCheckController::class, 'retry'])
             ->name('admin.criminal_record_checks.retry');
+
+        // add/update by tanmay das 22-12-26: Rent Payment Reports (FrontLobby) -- list, details, admin update
+        Route::get('/rent-payment-reports', [\App\Http\Controllers\Admin\RentPaymentReportController::class, 'index'])
+            ->name('admin.rent_payment_reports.index');
+        Route::get('/rent-payment-reports/{report}', [\App\Http\Controllers\Admin\RentPaymentReportController::class, 'show'])
+            ->name('admin.rent_payment_reports.show');
+        Route::post('/rent-payment-reports/{report}/update', [\App\Http\Controllers\Admin\RentPaymentReportController::class, 'update'])
+            ->name('admin.rent_payment_reports.update');
 
         Route::get('/users/{user}/ratings', [UserRatingController::class, 'index'])
             ->name('admin.users.ratings.index');

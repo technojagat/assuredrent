@@ -342,7 +342,15 @@ public function store(Request $request, Property $property)
         $inspectionFormUrl  = \App\Support\Settings::moveInInspectionPath() ? \App\Models\Province::leaseFormUrl($inspectionFormPath) : null;
         $inspectionFormName = $inspectionFormUrl ? basename((string) $inspectionFormPath) : null;
 
-        return view('tenant.property_applications.show', compact('application', 'inspectionAckItems', 'inspectionConsent', 'inspectionFormUrl', 'inspectionFormName'));
+        // add/update by tanmay das 22-12-26: rent payment reporting -- months whose grace period ended are recorded first,
+        // then the month-by-month history for this application
+        $rentConsent = \App\Models\RentReportingConsent::where('application_id', $application->id)->first();
+        if ($rentConsent?->isApproved()) {
+            \App\Services\RentPaymentScheduleService::autoMarkPaid($rentConsent, $application);
+        }
+        $rentRecords = \App\Models\RentPaymentRecord::where('application_id', $application->id)->orderBy('period')->get();
+
+        return view('tenant.property_applications.show', compact('application', 'inspectionAckItems', 'inspectionConsent', 'inspectionFormUrl', 'inspectionFormName', 'rentConsent', 'rentRecords'));
     }
 
     /**

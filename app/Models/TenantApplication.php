@@ -36,6 +36,8 @@ class TenantApplication extends Model
         'lease_form_card_label',
         'lease_form_1_label',
         'lease_form_2_label',
+        // add/update by tanmay das 22-12-26: rent terms set with the agreement number
+        'final_rent_amount', 'rent_due_day', 'rent_terms_set_at',
 
     ];
 
@@ -43,6 +45,10 @@ class TenantApplication extends Model
         'requested_move_in' => 'date',
         'final_move_on_date'=> 'date',
         'agreement_date'    => 'date',
+        // add/update by tanmay das 22-12-26: rent terms set with the agreement number
+        'final_rent_amount' => 'decimal:2',
+        'rent_due_day'      => 'integer',
+        'rent_terms_set_at' => 'datetime',
         'submitted_at'      => 'datetime',
         'tenant_accepted_at'=> 'datetime',
         'tenant_requested_edit_at' => 'datetime',
@@ -306,5 +312,31 @@ class TenantApplication extends Model
 
         return optional($this->tenant)->formatInOwnTimezone($deadline)
             ?? \App\Services\TimezoneService::formatLocalDateTime($deadline, config('app.timezone'));
+    }
+
+    // add/update by tanmay das 22-12-26: rent terms (set with the agreement number) helpers
+    public function hasRentTerms(): bool
+    {
+        return $this->final_rent_amount !== null && $this->rent_due_day !== null;
+    }
+
+    public static function rentTermsText($amount, $dueDay): ?string
+    {
+        if ($amount === null || $dueDay === null) {
+            return null;
+        }
+
+        // add/update by tanmay das 22-12-26: grace period (admin setting RENT_REPORTING_GRACE_DAYS) added to the text
+        return '$' . number_format((float) $amount, 2) . ' CAD / month, due on day ' . (int) $dueDay . ' of each month'
+            . \App\Services\RentPaymentScheduleService::graceText((int) $dueDay);
+    }
+
+    /** Validation rules shared by every form that sets the rent terms. */
+    public static function rentTermsRules(): array
+    {
+        return [
+            'final_rent_amount' => ['required', 'numeric', 'min:1', 'max:1000000'],
+            'rent_due_day'      => ['required', 'integer', 'min:1', 'max:31'],
+        ];
     }
 }
